@@ -8,6 +8,7 @@ import kwh.PublicCookedFood.board.dto.request.BoardSearchQuery;
 import kwh.PublicCookedFood.board.dto.response.BoardSectionView;
 import kwh.PublicCookedFood.board.service.query.BoardListCriteria;
 import kwh.PublicCookedFood.board.service.query.BoardListCriteriaResolver;
+import kwh.PublicCookedFood.board.service.query.BoardFeaturedQueryService;
 import kwh.PublicCookedFood.board.service.query.BoardListQueryService;
 import kwh.PublicCookedFood.board.service.query.BoardPolicyQueryService;
 import kwh.PublicCookedFood.board.service.query.BoardSectionQueryService;
@@ -30,6 +31,7 @@ public class BoardListQueryFacade {
     private final BoardStatsSummaryResolver boardStatsSummaryResolver;
     private final BoardSectionQueryService boardSectionQueryService;
     private final BoardPolicyQueryService boardPolicyQueryService;
+    private final BoardFeaturedQueryService boardFeaturedQueryService;
     private final BoardListQueryService boardListQueryService;
     private final BoardCardViewAssembler boardCardViewAssembler;
 
@@ -51,10 +53,11 @@ public class BoardListQueryFacade {
         Page<Board> boardList = boardListQueryService.load(criteria);
         BoardThumbnailExtractor.ThumbnailData thumbnailData = boardThumbnailExtractor.extract(boardList.getContent());
         Map<Long, BoardStatsSummary> boardStatsMap = boardStatsSummaryResolver.resolve(boardList.getContent());
+        java.util.Set<Long> featuredBoardIds = boardFeaturedQueryService.resolveActiveBoardIds(boardList.getContent());
         int featuredLikeThreshold = boardPolicyQueryService.getFeaturedLikeThreshold();
 
         return new BoardListPageView(
-                boardCardViewAssembler.toPage(boardList, boardStatsMap, thumbnailData, featuredLikeThreshold),
+                boardCardViewAssembler.toPage(boardList, boardStatsMap, thumbnailData, featuredBoardIds),
                 criteria.pageable(),
                 criteria.searchText().orElse(null),
                 criteria.sectionKeyValue().orElse(null),

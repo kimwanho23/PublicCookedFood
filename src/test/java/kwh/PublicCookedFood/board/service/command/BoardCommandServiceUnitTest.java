@@ -56,6 +56,9 @@ class BoardCommandServiceUnitTest {
     @Mock
     private BoardAuditPublisher boardAuditPublisher;
 
+    @Mock
+    private BoardFeaturedCommandService boardFeaturedCommandService;
+
     private BoardCommandService boardCommandService;
 
     @BeforeEach
@@ -68,7 +71,8 @@ class BoardCommandServiceUnitTest {
                 new BoardContentSanitizer(),
                 boardStatsMutationService,
                 notificationService,
-                boardAuditPublisher
+                boardAuditPublisher,
+                boardFeaturedCommandService
         );
     }
 

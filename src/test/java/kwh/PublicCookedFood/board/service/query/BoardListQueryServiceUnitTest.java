@@ -40,9 +40,6 @@ class BoardListQueryServiceUnitTest {
     private BoardRepository boardRepository;
 
     @Mock
-    private BoardPolicyQueryService boardPolicyQueryService;
-
-    @Mock
     private BoardPopularSnapshotService boardPopularSnapshotService;
 
     private BoardListQueryService boardListQueryService;
@@ -51,7 +48,6 @@ class BoardListQueryServiceUnitTest {
     void setUp() {
         boardListQueryService = new BoardListQueryService(
                 boardRepository,
-                boardPolicyQueryService,
                 boardPopularSnapshotService
         );
     }
@@ -79,12 +75,10 @@ class BoardListQueryServiceUnitTest {
         Page<Board> dbPage = new PageImpl<>(List.of(), pageable, 0);
 
         when(boardPopularSnapshotService.loadFeaturedRankingPage(pageable, null)).thenReturn(Optional.empty());
-        when(boardPolicyQueryService.getFeaturedLikeThreshold()).thenReturn(5);
         when(boardRepository.findPageWithAccount(argThat(query ->
                 query != null
                         && query.order() == BoardPageQuery.Order.FEATURED
                         && query.visibility().excludeBlocked() == false
-                        && query.featuredThreshold().minimumLikes().map(value -> value == 5L).orElse(false)
                         && query.section().sectionKey().isEmpty()
                         && query.pageable().equals(pageable)
         )))
@@ -98,7 +92,6 @@ class BoardListQueryServiceUnitTest {
                 query != null
                         && query.order() == BoardPageQuery.Order.FEATURED
                         && !query.visibility().excludeBlocked()
-                        && query.featuredThreshold().minimumLikes().map(value -> value == 5L).orElse(false)
                         && query.section().sectionKey().isEmpty()
                         && query.pageable().equals(pageable)
         ));
@@ -109,14 +102,12 @@ class BoardListQueryServiceUnitTest {
         Pageable pageable = PageRequest.of(0, 15);
         Page<Board> dbPage = new PageImpl<>(List.of(), pageable, 0);
 
-        when(boardPolicyQueryService.getFeaturedLikeThreshold()).thenReturn(5);
         when(boardRepository.findPageWithAccount(argThat(query ->
                 query != null
                         && query.order() == BoardPageQuery.Order.FEATURED
                         && query.visibility().excludeBlocked()
                         && query.visibility().blockedAccountIds().size() == 1
                         && query.visibility().blockedAccountIds().contains(100L)
-                        && query.featuredThreshold().minimumLikes().map(value -> value == 5L).orElse(false)
                         && query.pageable().equals(pageable)
         )))
                 .thenReturn(dbPage);
@@ -131,7 +122,6 @@ class BoardListQueryServiceUnitTest {
                         && query.visibility().excludeBlocked()
                         && query.visibility().blockedAccountIds().size() == 1
                         && query.visibility().blockedAccountIds().contains(100L)
-                        && query.featuredThreshold().minimumLikes().map(value -> value == 5L).orElse(false)
                         && query.pageable().equals(pageable)
         ));
     }

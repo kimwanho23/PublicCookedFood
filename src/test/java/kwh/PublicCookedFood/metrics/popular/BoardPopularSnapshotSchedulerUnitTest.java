@@ -5,7 +5,6 @@ import kwh.PublicCookedFood.common.persistence.SoftDeleteState;
 import kwh.PublicCookedFood.board.repository.BoardPageQuery;
 import kwh.PublicCookedFood.board.repository.BoardRepository;
 import kwh.PublicCookedFood.board.repository.BoardSnapshotQuery;
-import kwh.PublicCookedFood.board.service.query.BoardPolicyQueryService;
 import kwh.PublicCookedFood.board.service.query.BoardSectionQueryService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -34,9 +33,6 @@ class BoardPopularSnapshotSchedulerUnitTest {
     private BoardRepository boardRepository;
 
     @Mock
-    private BoardPolicyQueryService boardPolicyQueryService;
-
-    @Mock
     private BoardSectionQueryService boardSectionQueryService;
 
     @Mock
@@ -51,7 +47,7 @@ class BoardPopularSnapshotSchedulerUnitTest {
 
         scheduler.generateFeaturedSnapshots();
 
-        verify(boardPolicyQueryService, never()).getFeaturedLikeThreshold();
+        verify(boardRepository, never()).findTopBoardIdsForSnapshot(any());
     }
 
     @Test
@@ -60,7 +56,6 @@ class BoardPopularSnapshotSchedulerUnitTest {
         ReflectionTestUtils.setField(scheduler, "topN", 50);
         ReflectionTestUtils.setField(scheduler, "ttlMinutes", 15);
 
-        when(boardPolicyQueryService.getFeaturedLikeThreshold()).thenReturn(5);
         BoardSection section = BoardSection.builder()
                 .id(2L)
                 .sectionKey("general")
@@ -73,7 +68,6 @@ class BoardPopularSnapshotSchedulerUnitTest {
         when(boardRepository.findTopBoardIdsForSnapshot(argThat(query ->
                 query != null
                         && query.state() == SoftDeleteState.ACTIVE
-                        && query.featuredThreshold().minimumLikes().map(value -> value == 5L).orElse(false)
                         && query.section().sectionKey().isEmpty()
                         && query.pageable().equals(PageRequest.of(0, 50))
         )))
@@ -81,7 +75,6 @@ class BoardPopularSnapshotSchedulerUnitTest {
         when(boardRepository.findTopBoardIdsForSnapshot(argThat(query ->
                 query != null
                         && query.state() == SoftDeleteState.ACTIVE
-                        && query.featuredThreshold().minimumLikes().map(value -> value == 5L).orElse(false)
                         && query.section().sectionKey().map("general"::equals).orElse(false)
                         && query.pageable().equals(PageRequest.of(0, 50))
         )))

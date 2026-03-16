@@ -9,6 +9,7 @@ import kwh.PublicCookedFood.board.repository.BoardReportRepository;
 import kwh.PublicCookedFood.board.repository.BoardRepository;
 import kwh.PublicCookedFood.board.repository.CommentsRepository;
 import kwh.PublicCookedFood.board.service.command.BoardReportCreateCommand;
+import kwh.PublicCookedFood.board.service.command.BoardFeaturedCommandService;
 import kwh.PublicCookedFood.common.error.AppException;
 import kwh.PublicCookedFood.common.error.CommonErrorCode;
 import kwh.PublicCookedFood.account.service.AccountBlockService;
@@ -32,6 +33,7 @@ public class BoardReportPolicy {
     private final BoardRepository boardRepository;
     private final CommentsRepository commentsRepository;
     private final AccountBlockService accountBlockService;
+    private final BoardFeaturedCommandService boardFeaturedCommandService;
 
     public void validateCreateRequest(BoardReportCreateCommand command) {
         if (command.reason() == BoardReportReason.OTHER
@@ -99,6 +101,9 @@ public class BoardReportPolicy {
             return;
         }
         board.updateHiddenByReport(shouldHide);
+        if (shouldHide) {
+            boardFeaturedCommandService.deactivateForHiddenBoard(board.getId());
+        }
     }
 
     private boolean isSuspiciousReportVolume(ReporterReportVolume volume) {

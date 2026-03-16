@@ -4,6 +4,8 @@ import kwh.PublicCookedFood.account.domain.Account;
 import kwh.PublicCookedFood.account.domain.Role;
 import kwh.PublicCookedFood.account.repository.AccountRepository;
 import kwh.PublicCookedFood.board.domain.Board;
+import kwh.PublicCookedFood.board.domain.BoardFeatured;
+import kwh.PublicCookedFood.board.domain.BoardFeaturedStatus;
 import kwh.PublicCookedFood.board.domain.BoardSection;
 import kwh.PublicCookedFood.common.persistence.SoftDeleteState;
 import kwh.PublicCookedFood.board.repository.BoardSectionRepository;
@@ -38,8 +40,12 @@ class BoardRepositoryQuerydslIntegrationTest {
     @Autowired
     private BoardSectionRepository boardSectionRepository;
 
+    @Autowired
+    private BoardFeaturedRepository boardFeaturedRepository;
+
     @AfterEach
     void cleanUp() {
+        boardFeaturedRepository.deleteAll();
         boardStatsRepository.deleteAll();
         boardRepository.deleteAll();
         boardSectionRepository.deleteAll();
@@ -78,53 +84,58 @@ class BoardRepositoryQuerydslIntegrationTest {
     }
 
     @Test
-    void findFeaturedByStateWithAccount_usesBoardStatsThreshold() {
+    void findFeaturedByStateWithAccount_returnsOnlyActiveFeaturedBoards() {
         Account author = saveAccount("querydsl-featured");
-        Board eligibleByStatsOnly = saveBoard(author, "eligible");
-        Board excludedByStatsOnly = saveBoard(author, "excluded");
+        Board featuredBoard = saveBoard(author, "featured");
+        Board nonFeaturedBoard = saveBoard(author, "non-featured");
 
-        saveBoardStats(eligibleByStatsOnly.getId(), 7L, 6L, 2L);
-        saveBoardStats(excludedByStatsOnly.getId(), 2L, 8L, 4L);
+        saveBoardStats(featuredBoard.getId(), 7L, 6L, 2L);
+        saveBoardStats(nonFeaturedBoard.getId(), 20L, 8L, 4L);
+        saveFeatured(featuredBoard.getId());
 
-        Page<Board> result = boardRepository.findPageWithAccount(featuredQuery(5L, null, List.of()));
+        Page<Board> result = boardRepository.findPageWithAccount(featuredQuery(null, List.of()));
 
         assertThat(result.getContent())
                 .extracting(Board::getId)
-                .containsExactly(eligibleByStatsOnly.getId());
+                .containsExactly(featuredBoard.getId());
     }
 
     @Test
-    void findFeaturedByStateWithAccount_ignoresLegacyLikeCountWithoutStatsRow() {
+    void findFeaturedByStateWithAccount_ignoresInactiveFeaturedMembership() {
         Account author = saveAccount("querydsl-featured-legacy");
-        Board eligibleByStats = saveBoard(author, "eligible-stats");
-        saveBoard(author, "no-stats");
+        Board activeFeatured = saveBoard(author, "active-featured");
+        Board inactiveFeatured = saveBoard(author, "inactive-featured");
 
-        saveBoardStats(eligibleByStats.getId(), 6L, 1L, 1L);
+        saveBoardStats(activeFeatured.getId(), 6L, 1L, 1L);
+        saveBoardStats(inactiveFeatured.getId(), 100L, 2L, 2L);
+        saveFeatured(activeFeatured.getId());
+        saveInactiveFeatured(inactiveFeatured.getId());
 
-        Page<Board> result = boardRepository.findPageWithAccount(featuredQuery(5L, null, List.of()));
+        Page<Board> result = boardRepository.findPageWithAccount(featuredQuery(null, List.of()));
 
         assertThat(result.getContent())
                 .extracting(Board::getId)
-                .containsExactly(eligibleByStats.getId());
+                .containsExactly(activeFeatured.getId());
     }
 
     @Test
-    void findTopBoardIdsForSnapshot_filtersByThresholdAndSectionKeyUsingStats() {
+    void findTopBoardIdsForSnapshot_filtersByFeaturedMembershipAndSectionKeyUsingStats() {
         Account author = saveAccount("querydsl-snapshot");
         BoardSection free = boardSectionRepository.saveAndFlush(BoardSection.createDefault("free", "자유"));
         BoardSection notice = boardSectionRepository.saveAndFlush(BoardSection.createDefault("notice", "공지"));
 
         Board included = saveBoard(author, free, "included");
         Board wrongSection = saveBoard(author, notice, "wrong-section");
-        Board belowThreshold = saveBoard(author, free, "below-threshold");
+        Board notFeatured = saveBoard(author, free, "not-featured");
 
         saveBoardStats(included.getId(), 8L, 2L, 4L);
         saveBoardStats(wrongSection.getId(), 10L, 2L, 3L);
-        saveBoardStats(belowThreshold.getId(), 2L, 9L, 7L);
+        saveBoardStats(notFeatured.getId(), 50L, 9L, 7L);
+        saveFeatured(included.getId());
+        saveFeatured(wrongSection.getId());
 
         List<Long> boardIds = boardRepository.findTopBoardIdsForSnapshot(new BoardSnapshotQuery(
                 SoftDeleteState.ACTIVE,
-                BoardPageQuery.FeaturedThreshold.atLeast(5L),
                 BoardPageQuery.SectionFilter.selected("free"),
                 PageRequest.of(0, 10)
         ));
@@ -213,19 +224,18 @@ class BoardRepositoryQuerydslIntegrationTest {
         );
     }
 
-    private BoardPageQuery featuredQuery(long threshold,
-                                         String sectionKey,
+    private BoardPageQuery featuredQuery(String sectionKey,
                                          List<Long> blockedAccountIds) {
-        BoardPageQuery baseQuery = pageQuery(BoardPageQuery.Order.FEATURED, null, sectionKey, null, blockedAccountIds);
-        return new BoardPageQuery(
-                baseQuery.state(),
-                baseQuery.order(),
-                baseQuery.search(),
-                baseQuery.section(),
-                baseQuery.author(),
-                baseQuery.visibility(),
-                BoardPageQuery.FeaturedThreshold.atLeast(threshold),
-                baseQuery.pageable()
-        );
+        return pageQuery(BoardPageQuery.Order.FEATURED, null, sectionKey, null, blockedAccountIds);
+    }
+
+    private void saveFeatured(Long boardId) {
+        boardFeaturedRepository.saveAndFlush(BoardFeatured.autoPromote(boardId, 5));
+    }
+
+    private void saveInactiveFeatured(Long boardId) {
+        BoardFeatured featured = BoardFeatured.autoPromote(boardId, 5);
+        featured.deactivate("test");
+        boardFeaturedRepository.saveAndFlush(featured);
     }
 }

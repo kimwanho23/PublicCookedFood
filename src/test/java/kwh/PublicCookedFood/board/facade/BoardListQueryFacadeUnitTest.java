@@ -11,6 +11,7 @@ import kwh.PublicCookedFood.board.facade.BoardViewer;
 import kwh.PublicCookedFood.board.service.query.BoardListCriteria;
 import kwh.PublicCookedFood.board.service.query.BoardListCriteriaResolver;
 import kwh.PublicCookedFood.board.service.query.BoardListOrder;
+import kwh.PublicCookedFood.board.service.query.BoardFeaturedQueryService;
 import kwh.PublicCookedFood.board.service.query.BoardListQueryService;
 import kwh.PublicCookedFood.board.service.query.BoardPolicyQueryService;
 import kwh.PublicCookedFood.board.service.query.BoardSectionQueryService;
@@ -56,6 +57,9 @@ class BoardListQueryFacadeUnitTest {
     @Mock
     private BoardListQueryService boardListQueryService;
 
+    @Mock
+    private BoardFeaturedQueryService boardFeaturedQueryService;
+
     private BoardListQueryFacade boardListQueryFacade;
 
     @org.junit.jupiter.api.BeforeEach
@@ -66,6 +70,7 @@ class BoardListQueryFacadeUnitTest {
                 boardStatsSummaryResolver,
                 boardSectionQueryService,
                 boardPolicyQueryService,
+                boardFeaturedQueryService,
                 boardListQueryService,
                 new BoardCardViewAssembler()
         );
@@ -101,6 +106,7 @@ class BoardListQueryFacadeUnitTest {
                 .thenReturn(BoardThumbnailExtractor.ThumbnailData.of(Map.of(), Map.of(10L, false)));
         when(boardStatsSummaryResolver.resolve(boardPage.getContent()))
                 .thenReturn(Map.of(10L, new BoardStatsSummary(123L, 1L, 0L)));
+        when(boardFeaturedQueryService.resolveActiveBoardIds(boardPage.getContent())).thenReturn(java.util.Set.of());
         when(boardPolicyQueryService.getThumbnailDisplayMode()).thenReturn(BoardThumbnailDisplayMode.NONE);
         when(boardSectionQueryService.getActiveSections()).thenReturn(List.of());
         when(boardPolicyQueryService.getFeaturedLikeThreshold()).thenReturn(3);
@@ -152,6 +158,7 @@ class BoardListQueryFacadeUnitTest {
                 .thenReturn(BoardThumbnailExtractor.ThumbnailData.of(Map.of(), Map.of(11L, false)));
         when(boardStatsSummaryResolver.resolve(boardPage.getContent()))
                 .thenReturn(Map.of(11L, new BoardStatsSummary(50L, 0L, 0L)));
+        when(boardFeaturedQueryService.resolveActiveBoardIds(boardPage.getContent())).thenReturn(java.util.Set.of());
         when(boardPolicyQueryService.getThumbnailDisplayMode()).thenReturn(BoardThumbnailDisplayMode.NONE);
         when(boardSectionQueryService.getActiveSections()).thenReturn(List.of());
         when(boardPolicyQueryService.getFeaturedLikeThreshold()).thenReturn(3);

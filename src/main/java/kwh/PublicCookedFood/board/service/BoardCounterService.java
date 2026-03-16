@@ -8,6 +8,7 @@ import kwh.PublicCookedFood.board.service.comment.CommentQueryService;
 import kwh.PublicCookedFood.board.repository.BoardStatsRepository;
 import kwh.PublicCookedFood.board.service.BoardStatsMutationService;
 import kwh.PublicCookedFood.board.service.BoardViewCounterService;
+import kwh.PublicCookedFood.board.service.command.BoardFeaturedCommandService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +26,7 @@ public class BoardCounterService {
     private final BoardStatsRepository boardStatsRepository;
     private final BoardViewCounterService viewCounterService;
     private final BoardStatsMutationService boardStatsMutationService;
+    private final BoardFeaturedCommandService boardFeaturedCommandService;
 
     @Transactional
     public long increaseViewsAndGet(long boardId) {
@@ -68,6 +70,7 @@ public class BoardCounterService {
     public void refreshLikes(long boardId) {
         long likeCount = likesRepository.countByBoardId(boardId);
         boardStatsMutationService.syncLikeCount(boardId, likeCount);
+        boardFeaturedCommandService.syncAutoPromotion(boardId, likeCount);
     }
 
     @Transactional

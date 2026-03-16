@@ -1,6 +1,7 @@
 package kwh.PublicCookedFood.metrics.popular;
 
 import kwh.PublicCookedFood.board.domain.Board;
+import kwh.PublicCookedFood.board.domain.BoardFeaturedStatus;
 import kwh.PublicCookedFood.common.persistence.SoftDeleteState;
 import kwh.PublicCookedFood.board.repository.BoardRepository;
 import org.junit.jupiter.api.Test;
@@ -44,12 +45,14 @@ class BoardPopularSnapshotServiceUnitTest {
                 eq(BoardPopularSnapshotService.FEATURED_RANKING_TYPE),
                 eq(""),
                 any(),
+                eq(BoardFeaturedStatus.ACTIVE),
                 eq(SoftDeleteState.ACTIVE)))
                 .thenReturn(2L);
         when(snapshotRepository.findActiveVisibleBoardIdsBySlot(
                 eq(BoardPopularSnapshotService.FEATURED_RANKING_TYPE),
                 eq(""),
                 any(),
+                eq(BoardFeaturedStatus.ACTIVE),
                 eq(SoftDeleteState.ACTIVE),
                 eq(pageable)))
                 .thenReturn(List.of(2L, 1L));
@@ -73,6 +76,7 @@ class BoardPopularSnapshotServiceUnitTest {
                 eq(BoardPopularSnapshotService.FEATURED_RANKING_TYPE),
                 eq(""),
                 any(),
+                eq(BoardFeaturedStatus.ACTIVE),
                 eq(SoftDeleteState.ACTIVE)))
                 .thenReturn(0L);
 
@@ -88,6 +92,7 @@ class BoardPopularSnapshotServiceUnitTest {
                 eq(BoardPopularSnapshotService.FEATURED_RANKING_TYPE),
                 eq(""),
                 any(),
+                eq(BoardFeaturedStatus.ACTIVE),
                 eq(SoftDeleteState.ACTIVE)))
                 .thenThrow(new DataAccessResourceFailureException("snapshot table missing"));
 
@@ -103,6 +108,7 @@ class BoardPopularSnapshotServiceUnitTest {
                 eq(BoardPopularSnapshotService.FEATURED_RANKING_TYPE),
                 eq(""),
                 any(),
+                eq(BoardFeaturedStatus.ACTIVE),
                 eq(SoftDeleteState.ACTIVE)))
                 .thenThrow(new RuntimeException("snapshot mapping bug"));
 
