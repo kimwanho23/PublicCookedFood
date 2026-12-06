@@ -6,7 +6,7 @@ import kwh.PublicCookedFood.board.repository.LikesRepository;
 import kwh.PublicCookedFood.board.facade.BoardViewer;
 import kwh.PublicCookedFood.board.service.comment.CommentQueryService;
 import kwh.PublicCookedFood.board.repository.BoardStatsRepository;
-import kwh.PublicCookedFood.board.service.BoardStatsMutationService;
+import kwh.PublicCookedFood.board.service.command.BoardFeaturedCommandService;
 import kwh.PublicCookedFood.board.service.BoardViewCounterService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -42,6 +42,9 @@ class BoardCounterServiceUnitTest {
 
     @Mock
     private BoardStatsMutationService boardStatsMutationService;
+
+    @Mock
+    private BoardFeaturedCommandService boardFeaturedCommandService;
 
     @InjectMocks
     private BoardCounterService boardCounterService;
@@ -105,13 +108,14 @@ class BoardCounterServiceUnitTest {
     }
 
     @Test
-    void refreshLikes_syncsBoardStatsOnly() {
+    void refreshLikes_syncsStatsAndFeaturedStatus() {
         when(likesRepository.countByBoardId(25L)).thenReturn(5L);
 
         boardCounterService.refreshLikes(25L);
 
         verify(likesRepository).countByBoardId(25L);
         verify(boardStatsMutationService).syncLikeCount(25L, 5L);
+        verify(boardFeaturedCommandService).syncAutoPromotion(25L, 5L);
     }
 
     @Test

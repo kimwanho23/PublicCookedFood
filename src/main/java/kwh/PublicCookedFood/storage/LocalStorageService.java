@@ -130,8 +130,12 @@ public class LocalStorageService implements StorageService {
         return extension.toLowerCase(Locale.ROOT);
     }
 
+    private boolean supportsImageOptimization(StorageCategory category) {
+        return category == StorageCategory.IMAGE || category == StorageCategory.USER_RECIPE_IMAGE;
+    }
+
     private OptimizedImage optimizeImageIfPossible(MultipartFile file, StorageCategory category, String extension) {
-        if (!imageProcessingEnabled || category != StorageCategory.IMAGE) {
+        if (!imageProcessingEnabled || !supportsImageOptimization(category)) {
             return null;
         }
         if (extension == null || !RESIZABLE_IMAGE_EXTENSIONS.contains(extension)) {
