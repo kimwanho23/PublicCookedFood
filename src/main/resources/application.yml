@@ -101,6 +101,9 @@ springdoc:
 file:
   dir: ${FILE_DIR:C:/cookboardImageFile/}
 app:
+  auth-throttle:
+    # redis: 서버 간 공유(운영 기본), memory: 단일 서버(테스트·로컬)
+    store: ${AUTH_THROTTLE_STORE:redis}
   account:
     initial-admin-email: ${INITIAL_ADMIN_EMAIL:}
   session:
@@ -123,12 +126,13 @@ app:
       enabled: ${NOTIFICATION_SSE_ENABLED:true}
       heartbeat-interval-ms: ${NOTIFICATION_SSE_HEARTBEAT_MS:25000}
       metrics-log-interval-ms: ${NOTIFICATION_SSE_METRICS_LOG_MS:60000}
+      # redis: 서버 간 알림 중계(운영 기본), local: 현재 서버 연결에만 전달(단일 서버·테스트)
+      relay: ${NOTIFICATION_SSE_RELAY:redis}
   view-counter:
-    redis:
-      enabled: ${VIEW_COUNTER_REDIS_ENABLED:false}
-      flush-enabled: ${VIEW_COUNTER_REDIS_FLUSH_ENABLED:false}
-      flush-interval-ms: ${VIEW_COUNTER_REDIS_FLUSH_INTERVAL_MS:2000}
-      flush-batch-size: ${VIEW_COUNTER_REDIS_FLUSH_BATCH_SIZE:200}
+    # 조회수는 DB(board_stats)에서만 집계한다. 이전 Redis 집계의 잔여 증가분은 아래 이관을 한 번 켜서 옮긴다.
+    redis-migration:
+      enabled: ${VIEW_COUNTER_REDIS_MIGRATION_ENABLED:false}
+      id: ${VIEW_COUNTER_REDIS_MIGRATION_ID:}
   popular:
     board:
       snapshot:

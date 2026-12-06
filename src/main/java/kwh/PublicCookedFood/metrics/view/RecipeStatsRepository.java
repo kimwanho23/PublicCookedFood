@@ -30,6 +30,16 @@ public interface RecipeStatsRepository extends JpaRepository<RecipeStats, Long> 
             "WHERE s.recipeId = :recipeId")
     int addBookmarks(@Param("recipeId") Long recipeId, @Param("delta") Long delta);
 
+    /**
+     * 통계 행 생성과 북마크 수 증가를 한 문장으로 처리한다. 최초 생성 경쟁에서도 제약 위반이 발생하지 않는다.
+     */
+    @Modifying(flushAutomatically = true)
+    @Query(value = "INSERT INTO recipe_stats (recipe_id, total_views, total_likes, total_bookmarks, score, updated_at) " +
+            "VALUES (:recipeId, 0, 0, :delta, 0, CURRENT_TIMESTAMP(6)) " +
+            "ON DUPLICATE KEY UPDATE total_bookmarks = total_bookmarks + :delta, updated_at = CURRENT_TIMESTAMP(6)",
+            nativeQuery = true)
+    int upsertAddBookmarks(@Param("recipeId") Long recipeId, @Param("delta") Long delta);
+
     @Query("SELECT s.recipeId AS recipeId, s.score AS score FROM RecipeStats s " +
             "ORDER BY s.score DESC, s.totalViews DESC, s.totalBookmarks DESC, s.updatedAt DESC")
     List<RecipeScoreProjection> findTopRecipeScoresForSnapshot(Pageable pageable);

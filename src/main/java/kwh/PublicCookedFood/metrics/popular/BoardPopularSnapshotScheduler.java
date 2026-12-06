@@ -5,7 +5,6 @@ import kwh.PublicCookedFood.common.persistence.SoftDeleteState;
 import kwh.PublicCookedFood.board.repository.BoardRepository;
 import kwh.PublicCookedFood.board.repository.BoardPageQuery;
 import kwh.PublicCookedFood.board.repository.BoardSnapshotQuery;
-import kwh.PublicCookedFood.board.service.query.BoardPolicyQueryService;
 import kwh.PublicCookedFood.board.service.query.BoardSectionQueryService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,7 +24,6 @@ import java.util.Set;
 public class BoardPopularSnapshotScheduler {
 
     private final BoardRepository boardRepository;
-    private final BoardPolicyQueryService boardPolicyQueryService;
     private final BoardSectionQueryService boardSectionQueryService;
     private final BoardPopularSnapshotService boardPopularSnapshotService;
 
@@ -44,7 +42,6 @@ public class BoardPopularSnapshotScheduler {
             return;
         }
 
-        long threshold = boardPolicyQueryService.getFeaturedLikeThreshold();
         int normalizedTopN = Math.max(1, topN);
         int normalizedTtlMinutes = Math.max(1, ttlMinutes);
         LocalDateTime generatedAt = LocalDateTime.now();
@@ -70,7 +67,6 @@ public class BoardPopularSnapshotScheduler {
         for (String sectionKey : sectionKeys) {
             List<Long> boardIds = boardRepository.findTopBoardIdsForSnapshot(new BoardSnapshotQuery(
                     SoftDeleteState.ACTIVE,
-                    BoardPageQuery.FeaturedThreshold.atLeast(threshold),
                     sectionKey.isBlank()
                             ? BoardPageQuery.SectionFilter.all()
                             : BoardPageQuery.SectionFilter.selected(sectionKey),

@@ -14,7 +14,7 @@ class NotificationSseServiceUnitTest {
 
     @Test
     void clearEmittersAfterCommit_defersRegistryCleanupUntilCommit() {
-        NotificationSseService service = new NotificationSseService(new NotificationSseProperties(true, 1L, 1L));
+        NotificationSseService service = new NotificationSseService(new NotificationSseProperties(true, 1L, 1L), new org.springframework.beans.factory.support.StaticListableBeanFactory().getBeanProvider(kwh.PublicCookedFood.notification.service.relay.NotificationRelayPublisher.class));
         service.subscribe(1L);
         NotificationEmitterRegistry registry = emitterRegistry(service);
 
@@ -35,7 +35,7 @@ class NotificationSseServiceUnitTest {
 
     @Test
     void publishNotificationAfterCommit_defersEventDispatchUntilCommit() {
-        NotificationSseService service = new NotificationSseService(new NotificationSseProperties(true, 1L, 1L));
+        NotificationSseService service = new NotificationSseService(new NotificationSseProperties(true, 1L, 1L), new org.springframework.beans.factory.support.StaticListableBeanFactory().getBeanProvider(kwh.PublicCookedFood.notification.service.relay.NotificationRelayPublisher.class));
         service.subscribe(1L);
 
         TransactionSynchronizationManager.initSynchronization();

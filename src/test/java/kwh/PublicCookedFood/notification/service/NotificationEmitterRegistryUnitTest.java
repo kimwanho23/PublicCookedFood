@@ -64,4 +64,35 @@ class NotificationEmitterRegistryUnitTest {
         assertThat(registry.activeEmitterCount()).isEqualTo(1);
         assertThat(registry.receiverCount()).isEqualTo(1);
     }
+
+    @Test
+    void register_survivesConcurrentRemovalOfPreviousLastConnection() throws Exception {
+        java.util.concurrent.ExecutorService executor = java.util.concurrent.Executors.newFixedThreadPool(2);
+        try {
+            for (int i = 0; i < 2_000; i++) {
+                NotificationEmitterRegistry registry = new NotificationEmitterRegistry();
+                NotificationEmitterRegistry.EmitterSession previous = registry.register(7L, 1_000L);
+                java.util.concurrent.CyclicBarrier barrier = new java.util.concurrent.CyclicBarrier(2);
+
+                java.util.concurrent.Future<?> removal = executor.submit(() -> {
+                    barrier.await();
+                    registry.remove(7L, previous.emitterId());
+                    return null;
+                });
+                java.util.concurrent.Future<NotificationEmitterRegistry.EmitterSession> reconnect = executor.submit(() -> {
+                    barrier.await();
+                    return registry.register(7L, 1_000L);
+                });
+                removal.get();
+                NotificationEmitterRegistry.EmitterSession current = reconnect.get();
+
+                assertThat(registry.sessionsForReceiver(7L))
+                        .as("iteration %d", i)
+                        .extracting(NotificationEmitterRegistry.EmitterSession::emitterId)
+                        .containsExactly(current.emitterId());
+            }
+        } finally {
+            executor.shutdownNow();
+        }
+    }
 }

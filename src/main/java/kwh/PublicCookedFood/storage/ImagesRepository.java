@@ -26,6 +26,15 @@ public interface ImagesRepository extends JpaRepository<Images, Long> {
                                  Pageable pageable);
 
     @Modifying
+    @Query("UPDATE Images i SET i.status = :to WHERE i.id = :id AND i.status = :from")
+    int updateStatusIfCurrent(@Param("id") Long id, @Param("from") ImageStatus from, @Param("to") ImageStatus to);
+
+    @Query("SELECT i.id FROM Images i WHERE i.status = :status AND i.id > :afterId ORDER BY i.id ASC")
+    List<Long> findIdsByStatusAfter(@Param("status") ImageStatus status,
+                                    @Param("afterId") Long afterId,
+                                    Pageable pageable);
+
+    @Modifying
     @Query("DELETE FROM Images i WHERE i.id = :id AND i.status = :status")
     int deleteByIdAndStatus(@Param("id") Long id, @Param("status") ImageStatus status);
 }

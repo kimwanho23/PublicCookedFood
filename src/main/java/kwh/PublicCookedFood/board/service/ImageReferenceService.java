@@ -12,12 +12,11 @@ import kwh.PublicCookedFood.storage.Images.ImageStatus;
 import kwh.PublicCookedFood.storage.ImagesRepository;
 import kwh.PublicCookedFood.storage.ImageUrls;
 import kwh.PublicCookedFood.storage.StaleTempImageCleanupCommand;
-import kwh.PublicCookedFood.storage.StorageCategory;
-import kwh.PublicCookedFood.storage.StorageService;
 import kwh.PublicCookedFood.userrecipe.repository.UserRecipeRepository;
 import kwh.PublicCookedFood.userrecipe.repository.UserRecipeReviewRepository;
 import kwh.PublicCookedFood.userrecipe.repository.UserRecipeStepRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
@@ -44,8 +43,8 @@ public class ImageReferenceService implements ImageLifecycleService {
     private final UserRecipeRepository userRecipeRepository;
     private final UserRecipeStepRepository userRecipeStepRepository;
     private final UserRecipeReviewRepository userRecipeReviewRepository;
-    private final StorageService storageService;
     private final ImageUrlSupport imageUrlSupport;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
     public void syncBoardImages(BoardImageSyncCommand command) {
@@ -84,19 +83,32 @@ public class ImageReferenceService implements ImageLifecycleService {
         Pageable pageable = PageRequest.of(0, batchSize);
         List<Images> staleTempImages = imagesRepository.findStaleImages(ImageStatus.TEMP, cutoff, pageable);
 
-        int deletedCount = 0;
+        // 반환값은 이번 배치에서 TEMP 상태를 벗어난 행 수다. 처리한 행은 다음 조회에 다시 나오지 않으므로
+        // 참조 중인 행이 오래된 첫 배치를 계속 차지하지 않는다.
+        int processedCount = 0;
         for (Images staleImage : staleTempImages) {
-            if (boardImageRepository.existsByImage(staleImage) || isImageReferencedByAnyUser(staleImage)) {
+            if (isImageReferenced(staleImage)) {
+                // 참조 중인데 TEMP로 남은 행은 사용 중인 이미지이므로 ATTACHED로 바로잡는다.
+                if (imagesRepository.updateStatusIfCurrent(staleImage.getId(), ImageStatus.TEMP, ImageStatus.ATTACHED) > 0) {
+                    processedCount++;
+                }
                 continue;
             }
-            int affected = imagesRepository.deleteByIdAndStatus(staleImage.getId(), ImageStatus.TEMP);
-            if (affected > 0) {
-                resolveStorageCategory(staleImage).ifPresent(category ->
-                        storageService.delete(category, staleImage.getSavedFilename()));
-                deletedCount++;
+            // 파일 삭제는 커밋 후 처리한다. 실패하면 DELETED 행이 남아 정리 작업이 다시 시도한다.
+            if (imagesRepository.updateStatusIfCurrent(staleImage.getId(), ImageStatus.TEMP, ImageStatus.DELETED) > 0) {
+                eventPublisher.publishEvent(new ImageDeletionRequestedEvent(staleImage.getId()));
+                processedCount++;
             }
         }
-        return deletedCount;
+        return processedCount;
+    }
+
+    /**
+     * 게시글이나 사용자 데이터가 이미지를 참조하고 있는지 확인한다.
+     */
+    @Transactional(readOnly = true)
+    public boolean isImageReferenced(Images image) {
+        return boardImageRepository.existsByImage(image) || isImageReferencedByAnyUser(image);
     }
 
     @Transactional
@@ -140,13 +152,18 @@ public class ImageReferenceService implements ImageLifecycleService {
         }
     }
 
+    /**
+     * 참조 해제와 같은 트랜잭션에서 DELETED로 표시해 삭제 요청을 기록한다.
+     * 파일은 커밋된 요청만 삭제하므로, 이 트랜잭션이 롤백되면 기존 게시글의 이미지 파일이 그대로 남는다.
+     */
     private void cleanupImageIfUnlinked(Images image) {
-        if (boardImageRepository.existsByImage(image) || isImageReferencedByAnyUser(image)) {
+        if (isImageReferenced(image)) {
             return;
         }
         image.markDeleted();
-        resolveStorageCategory(image).ifPresent(category ->
-                storageService.delete(category, image.getSavedFilename()));
+        if (image.getId() != null) {
+            eventPublisher.publishEvent(new ImageDeletionRequestedEvent(image.getId()));
+        }
     }
 
     private boolean isImageReferencedByAnyUser(Images image) {
@@ -192,10 +209,4 @@ public class ImageReferenceService implements ImageLifecycleService {
         return normalized;
     }
 
-    private Optional<StorageCategory> resolveStorageCategory(Images image) {
-        if (image == null) {
-            return Optional.empty();
-        }
-        return StorageCategory.resolveByUrl(image.getImgUrl());
-    }
 }

@@ -39,22 +39,18 @@ public class LikeService {
                 .orElseThrow(() -> new AppException(CommonErrorCode.RESOURCE_NOT_FOUND, "유효하지 않은 사용자입니다."));
         Board board = boardRepository.findByIdWithAccountAndState(boardId, SoftDeleteState.ACTIVE)
                 .orElseThrow(() -> new AppException(CommonErrorCode.RESOURCE_NOT_FOUND, "유효하지 않은 게시글입니다."));
+        if (board.isHiddenByReport()) {
+            throw new AppException(CommonErrorCode.RESOURCE_NOT_FOUND, "유효하지 않은 게시글입니다.");
+        }
         if (board.getAccount() != null && accountBlockService.isEitherBlocked(accountId, board.getAccount().getId())) {
             throw new AppException(BoardErrorCode.BOARD_LIKE_BLOCKED);
         }
 
-        Likes like = Likes.builder()
-                .board(board)
-                .account(account)
-                .build();
-        try {
-            return LikeSaveResult.created(likesRepository.saveAndFlush(like).getId());
-        } catch (DataIntegrityViolationException e) {
-            // 동시 요청 경합으로 unique 제약 충돌 시 기존 레코드를 재조회한다.
-            return likesRepository.findByBoardIdAndAccountId(boardId, accountId)
-                    .<LikeSaveResult>map(existingLike -> LikeSaveResult.recovered(existingLike.getId()))
-                    .orElseGet(LikeSaveResult::alreadyExists);
-        }
+        // 동시 중복 요청은 유니크 제약에서 무시된다. 이후 잠금 읽기로 다른 트랜잭션이 커밋한 행도 조회한다.
+        boolean inserted = likesRepository.insertIfAbsent(board.getId(), account.getId()) == 1;
+        Likes like = likesRepository.findForUpdate(boardId, accountId)
+                .orElseThrow(() -> new AppException(CommonErrorCode.RESOURCE_NOT_FOUND, "유효하지 않은 게시글입니다."));
+        return inserted ? LikeSaveResult.created(like.getId()) : LikeSaveResult.recovered(like.getId());
     }
 
     public boolean hasLike(Long boardId, Long accountId){

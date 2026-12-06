@@ -25,7 +25,6 @@ import java.util.Optional;
 public class BoardListQueryService {
 
     private final BoardRepository boardRepository;
-    private final BoardPolicyQueryService boardPolicyQueryService;
     private final BoardPopularSnapshotService boardPopularSnapshotService;
 
     public Page<Board> load(BoardListCriteria criteria) {
@@ -65,9 +64,7 @@ public class BoardListQueryService {
                 return snapshotPage.get();
             }
         }
-
-        long threshold = boardPolicyQueryService.getFeaturedLikeThreshold();
-        return boardRepository.findPageWithAccount(toFeaturedQuery(criteria, threshold));
+        return boardRepository.findPageWithAccount(toPageQuery(criteria, BoardPageQuery.Order.FEATURED, criteria.pageable()));
     }
 
     private boolean canServeFeaturedFromSnapshot(Long authorId, Collection<Long> blockedAccountIds) {
@@ -107,20 +104,6 @@ public class BoardListQueryService {
                 ),
                 BoardPageQuery.FeaturedThreshold.none(),
                 pageable
-        );
-    }
-
-    private BoardPageQuery toFeaturedQuery(BoardListCriteria criteria, long threshold) {
-        BoardPageQuery baseQuery = toPageQuery(criteria, BoardPageQuery.Order.FEATURED, criteria.pageable());
-        return new BoardPageQuery(
-                baseQuery.state(),
-                baseQuery.order(),
-                baseQuery.search(),
-                baseQuery.section(),
-                baseQuery.author(),
-                baseQuery.visibility(),
-                BoardPageQuery.FeaturedThreshold.atLeast(threshold),
-                baseQuery.pageable()
         );
     }
 

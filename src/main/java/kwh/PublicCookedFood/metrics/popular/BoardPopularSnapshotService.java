@@ -1,6 +1,7 @@
 package kwh.PublicCookedFood.metrics.popular;
 
 import kwh.PublicCookedFood.board.domain.Board;
+import kwh.PublicCookedFood.board.domain.BoardFeaturedStatus;
 import kwh.PublicCookedFood.common.persistence.SoftDeleteState;
 import kwh.PublicCookedFood.board.repository.BoardRepository;
 import lombok.RequiredArgsConstructor;
@@ -40,6 +41,7 @@ public class BoardPopularSnapshotService {
                     FEATURED_RANKING_TYPE,
                     normalizedSectionKey,
                     now,
+                    BoardFeaturedStatus.ACTIVE,
                     SoftDeleteState.ACTIVE
             );
             if (total <= 0) {
@@ -50,6 +52,7 @@ public class BoardPopularSnapshotService {
                     FEATURED_RANKING_TYPE,
                     normalizedSectionKey,
                     now,
+                    BoardFeaturedStatus.ACTIVE,
                     SoftDeleteState.ACTIVE,
                     pageable
             );

@@ -3,7 +3,9 @@ package kwh.PublicCookedFood.board.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import kwh.PublicCookedFood.account.domain.Account;
 import kwh.PublicCookedFood.board.facade.BoardImageFacade;
+import kwh.PublicCookedFood.config.oauth2.LoginAccount;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
@@ -52,11 +54,12 @@ public class ImageController {
     @Operation(summary = "게시글 이미지 ZIP 다운로드", description = "게시글에 포함된 이미지를 ZIP 파일로 묶어 다운로드합니다.")
     @GetMapping("/api/images/boards/{boardId}/zip")
     public ResponseEntity<StreamingResponseBody> downloadBoardImagesZip(
+            @Parameter(hidden = true) @LoginAccount Account account,
             @Parameter(description = "이미지를 압축 다운로드할 게시글 ID", required = true)
             @PathVariable Long boardId
     ) {
         Optional<BoardImageFacade.BoardImagesZipViewData> viewDataOptional =
-                boardImageFacade.prepareBoardImagesZip(boardId);
+                boardImageFacade.prepareBoardImagesZip(boardId, account);
         if (viewDataOptional.isEmpty()) {
             return ResponseEntity.notFound().build();
         }

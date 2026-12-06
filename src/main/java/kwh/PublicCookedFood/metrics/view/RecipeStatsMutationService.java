@@ -2,12 +2,9 @@ package kwh.PublicCookedFood.metrics.view;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
@@ -22,27 +19,12 @@ public class RecipeStatsMutationService {
             return;
         }
 
-        int updated = recipeStatsRepository.addBookmarks(recipeId, delta);
-        if (updated > 0) {
-            return;
-        }
         if (delta < 0L) {
+            // 감소는 기존 행에만 반영하고 0 미만으로 내려가지 않는다.
+            recipeStatsRepository.addBookmarks(recipeId, delta);
             return;
         }
-
-        try {
-            recipeStatsRepository.save(RecipeStats.builder()
-                    .recipeId(recipeId)
-                    .totalViews(0L)
-                    .totalLikes(0L)
-                    .totalBookmarks(delta)
-                    .score(BigDecimal.ZERO)
-                    .updatedAt(LocalDateTime.now())
-                    .build());
-        } catch (DataIntegrityViolationException e) {
-            recipeStatsRepository.addBookmarks(recipeId, delta);
-        } catch (RuntimeException e) {
-            log.warn("Failed to adjust recipe bookmark stats. recipeId={}, delta={}", recipeId, delta, e);
-        }
+        // save()+catch는 지연 INSERT 실패를 잡지 못하고 트랜잭션을 rollback-only로 만들 수 있어 upsert로 처리한다.
+        recipeStatsRepository.upsertAddBookmarks(recipeId, delta);
     }
 }

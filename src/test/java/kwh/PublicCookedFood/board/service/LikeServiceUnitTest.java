@@ -55,7 +55,26 @@ class LikeServiceUnitTest {
                     assertThat(e).hasMessageContaining("유효하지 않은 게시글");
                 });
 
-        verify(likesRepository, never()).saveAndFlush(org.mockito.ArgumentMatchers.any());
+        verify(likesRepository, never()).insertIfAbsent(org.mockito.ArgumentMatchers.anyLong(), org.mockito.ArgumentMatchers.anyLong());
+    }
+
+    @Test
+    void saveLikes_throwsWhenBoardIsHiddenByReport() {
+        Board hiddenBoard = Board.builder()
+                .id(10L)
+                .account(loginAccount(2L))
+                .state(SoftDeleteState.ACTIVE)
+                .hiddenByReport(true)
+                .build();
+        when(likesRepository.existsByBoardIdAndAccountId(10L, 1L)).thenReturn(false);
+        when(accountRepository.findById(1L)).thenReturn(Optional.of(loginAccount(1L)));
+        when(boardRepository.findByIdWithAccountAndState(10L, SoftDeleteState.ACTIVE)).thenReturn(Optional.of(hiddenBoard));
+
+        assertThatThrownBy(() -> likeService.saveLikes(10L, 1L))
+                .isInstanceOfSatisfying(AppException.class,
+                        e -> assertThat(e.getErrorCode()).isEqualTo(CommonErrorCode.RESOURCE_NOT_FOUND));
+
+        verify(likesRepository, never()).insertIfAbsent(org.mockito.ArgumentMatchers.anyLong(), org.mockito.ArgumentMatchers.anyLong());
     }
 
     @Test
@@ -68,7 +87,7 @@ class LikeServiceUnitTest {
         assertThat(result.created()).isFalse();
         assertThat(result.alreadyExisted()).isTrue();
         assertThat(result.likeId()).isEmpty();
-        verify(likesRepository, never()).saveAndFlush(org.mockito.ArgumentMatchers.any());
+        verify(likesRepository, never()).insertIfAbsent(org.mockito.ArgumentMatchers.anyLong(), org.mockito.ArgumentMatchers.anyLong());
     }
 
     @Test
@@ -90,7 +109,7 @@ class LikeServiceUnitTest {
                 .isInstanceOfSatisfying(AppException.class, e ->
                         assertThat(e.getErrorCode()).isEqualTo(BoardErrorCode.BOARD_LIKE_BLOCKED));
 
-        verify(likesRepository, never()).saveAndFlush(org.mockito.ArgumentMatchers.any());
+        verify(likesRepository, never()).insertIfAbsent(org.mockito.ArgumentMatchers.anyLong(), org.mockito.ArgumentMatchers.anyLong());
     }
 
     private Account loginAccount(Long accountId) {

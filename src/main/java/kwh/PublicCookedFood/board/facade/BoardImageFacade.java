@@ -1,5 +1,6 @@
 package kwh.PublicCookedFood.board.facade;
 
+import kwh.PublicCookedFood.account.domain.Account;
 import kwh.PublicCookedFood.board.service.BoardImageService;
 import kwh.PublicCookedFood.board.service.image.BoardImagesZipQuery;
 import kwh.PublicCookedFood.board.service.image.BoardImagesZipResource;
@@ -62,10 +63,10 @@ public class BoardImageFacade {
         ));
     }
 
-    public Optional<BoardImagesZipViewData> prepareBoardImagesZip(Long boardId) {
+    public Optional<BoardImagesZipViewData> prepareBoardImagesZip(Long boardId, Account viewer) {
         String boardContents;
         try {
-            boardContents = boardDetailQueryService.getBoardDetail(boardId).getContents();
+            boardContents = boardDetailQueryService.getBoardDetail(boardId, viewer).getContents();
         } catch (NoSuchElementException e) {
             return Optional.empty();
         }

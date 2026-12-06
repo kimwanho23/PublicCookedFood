@@ -1,6 +1,8 @@
 package kwh.PublicCookedFood.board.service.query;
 
+import kwh.PublicCookedFood.account.domain.Account;
 import kwh.PublicCookedFood.board.application.query.view.BoardEditFormView;
+import kwh.PublicCookedFood.board.policy.HiddenBoardVisibility;
 import kwh.PublicCookedFood.board.domain.Board;
 import kwh.PublicCookedFood.common.persistence.SoftDeleteState;
 import kwh.PublicCookedFood.board.dto.response.BoardDetailResponse;
@@ -16,8 +18,15 @@ public class BoardDetailQueryService {
 
     private final BoardRepository boardRepository;
 
-    public BoardDetailResponse getBoardDetail(Long boardId) {
-        return BoardDetailResponse.from(findActiveBoard(boardId));
+    public BoardDetailResponse getBoardDetail(Long boardId, Account viewer) {
+        Board board = findActiveBoard(boardId);
+        if (board.isHiddenByReport()) {
+            Long authorAccountId = board.getAccount() == null ? null : board.getAccount().getId();
+            if (!HiddenBoardVisibility.canView(viewer, authorAccountId)) {
+                throw new NoSuchElementException("유효한 게시글을 찾을 수 없습니다.");
+            }
+        }
+        return BoardDetailResponse.from(board);
     }
 
     public BoardEditFormView getBoardEditForm(Long boardId) {

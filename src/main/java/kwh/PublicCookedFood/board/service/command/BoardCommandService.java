@@ -36,6 +36,7 @@ public class BoardCommandService {
     private final BoardStatsMutationService boardStatsMutationService;
     private final NotificationService notificationService;
     private final BoardAuditPublisher boardAuditPublisher;
+    private final BoardFeaturedCommandService boardFeaturedCommandService;
 
     @Transactional
     public Board create(BoardCreateCommand command) {
@@ -83,6 +84,7 @@ public class BoardCommandService {
         Board board = boardRepository.findById(boardId)
                 .orElseThrow(() -> new AppException(CommonErrorCode.RESOURCE_NOT_FOUND, "유효하지 않은 게시글입니다."));
         boardImageService.deleteBoardImages(board);
+        boardFeaturedCommandService.deactivateForDeletedBoard(boardId);
         boardRepository.updateState(boardId, SoftDeleteState.DELETED);
         boardAuditPublisher.boardDelete(actorAccountId, boardId);
     }

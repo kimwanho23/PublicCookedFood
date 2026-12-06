@@ -41,6 +41,9 @@ public class CommentCommandService {
                 .orElseThrow(() -> new AppException(CommonErrorCode.RESOURCE_NOT_FOUND, "유효하지 않은 사용자입니다."));
         Board board = boardRepository.findByIdWithAccountAndState(command.boardId(), SoftDeleteState.ACTIVE)
                 .orElseThrow(() -> new AppException(CommonErrorCode.INVALID_REQUEST, "삭제된 게시글에는 댓글을 작성할 수 없습니다."));
+        if (board.isHiddenByReport()) {
+            throw new AppException(CommonErrorCode.RESOURCE_NOT_FOUND, "유효하지 않은 게시글입니다.");
+        }
 
         commentCreatePolicy.validateActorVisibility(account, board, parent);
 

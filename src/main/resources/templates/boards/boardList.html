@@ -22,7 +22,7 @@
                         <p class="hero-number mb-0" th:text="${boardList != null ? boardList.getTotalElements() : 0}">0</p>
                         <p class="hero-label mb-0">posts in view</p>
                     </div>
-                    <span class="hero-badge" th:if="${isFeaturedPage}" th:text="|추천 ${featuredLikeThreshold}개 이상|">추천 기준</span>
+                    <span class="hero-badge" th:if="${isFeaturedPage}">운영 기준으로 선정된 인기 게시물</span>
                 </div>
             </div>
         </section>
@@ -34,7 +34,7 @@
                 <div class="board-toolbar mb-3">
                     <div>
                         <h2 class="h5 mb-1" th:text="${boardPageTitle}">게시판</h2>
-                        <small class="text-muted-soft" th:if="${isFeaturedPage}" th:text="|추천수 ${featuredLikeThreshold} 이상 게시물|">추천 기준</small>
+                        <small class="text-muted-soft" th:if="${isFeaturedPage}" th:text="|자동 승격 기준 추천수 ${featuredLikeThreshold} 이상|">자동 승격 기준</small>
                     </div>
 
                     <div class="board-actions">

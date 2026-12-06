@@ -1,5 +1,6 @@
 package kwh.PublicCookedFood.metrics.popular;
 
+import kwh.PublicCookedFood.board.domain.BoardFeaturedStatus;
 import kwh.PublicCookedFood.common.persistence.SoftDeleteState;
 import kwh.PublicCookedFood.board.domain.Board;
 import org.springframework.data.domain.Pageable;
@@ -24,16 +25,19 @@ public interface BoardPopularSnapshotRepository extends JpaRepository<BoardPopul
                            @Param("sectionKey") String sectionKey,
                            @Param("now") LocalDateTime now);
 
-    @Query("SELECT COUNT(s) FROM BoardPopularSnapshot s, Board b " +
+    @Query("SELECT COUNT(s) FROM BoardPopularSnapshot s, Board b, BoardFeatured f " +
             "WHERE s.rankingType = :rankingType " +
             "AND s.sectionKey = :sectionKey " +
             "AND s.expiresAt > :now " +
             "AND b.id = s.boardId " +
+            "AND f.boardId = b.id " +
+            "AND f.status = :featuredStatus " +
             "AND b.state = :state " +
             "AND b.hiddenByReport = false")
     long countActiveVisibleBySlot(@Param("rankingType") String rankingType,
                                   @Param("sectionKey") String sectionKey,
                                   @Param("now") LocalDateTime now,
+                                  @Param("featuredStatus") BoardFeaturedStatus featuredStatus,
                                   @Param("state") SoftDeleteState state);
 
     @Query("SELECT s FROM BoardPopularSnapshot s " +
@@ -44,17 +48,20 @@ public interface BoardPopularSnapshotRepository extends JpaRepository<BoardPopul
                                                 @Param("now") LocalDateTime now,
                                                 Pageable pageable);
 
-    @Query("SELECT s.boardId FROM BoardPopularSnapshot s, Board b " +
+    @Query("SELECT s.boardId FROM BoardPopularSnapshot s, Board b, BoardFeatured f " +
             "WHERE s.rankingType = :rankingType " +
             "AND s.sectionKey = :sectionKey " +
             "AND s.expiresAt > :now " +
             "AND b.id = s.boardId " +
+            "AND f.boardId = b.id " +
+            "AND f.status = :featuredStatus " +
             "AND b.state = :state " +
             "AND b.hiddenByReport = false " +
             "ORDER BY s.rankNo ASC")
     List<Long> findActiveVisibleBoardIdsBySlot(@Param("rankingType") String rankingType,
                                                @Param("sectionKey") String sectionKey,
                                                @Param("now") LocalDateTime now,
+                                               @Param("featuredStatus") BoardFeaturedStatus featuredStatus,
                                                @Param("state") SoftDeleteState state,
                                                Pageable pageable);
 

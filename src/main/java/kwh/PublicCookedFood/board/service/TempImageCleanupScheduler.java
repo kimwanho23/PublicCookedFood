@@ -17,6 +17,7 @@ public class TempImageCleanupScheduler {
 
     private final ImageStorageService imageStorageService;
     private final ImageTempCleanupProperties imageTempCleanupProperties;
+    private final DeletedImagePurger deletedImagePurger;
 
     @Scheduled(cron = "${app.image.temp-cleanup.cron}")
     public void cleanupStaleTempImages() {
@@ -56,6 +57,12 @@ public class TempImageCleanupScheduler {
         if (batchCount == maxBatchesPerRun) {
             log.warn("TEMP 이미지 정리가 최대 배치 수에 도달했습니다. maxBatches={}, cutoff={}",
                     maxBatchesPerRun, cutoff);
+        }
+        // 즉시 삭제에 실패했거나 처리되지 않은 삭제 요청을 재시도한다.
+        DeletedImagePurger.PurgeSummary purgeSummary = deletedImagePurger.purgePending(batchSize, maxBatchesPerRun);
+        if (purgeSummary.purged() > 0 || purgeSummary.restored() > 0 || purgeSummary.failed() > 0) {
+            log.info("삭제 대기 이미지 정리. purged={}, restored={}, failed={}",
+                    purgeSummary.purged(), purgeSummary.restored(), purgeSummary.failed());
         }
     }
 }

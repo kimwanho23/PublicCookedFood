@@ -55,7 +55,7 @@ class BoardScrapServiceUnitTest {
                     assertThat(e).hasMessageContaining("유효하지 않은 게시글");
                 });
 
-        verify(boardScrapRepository, never()).saveAndFlush(org.mockito.ArgumentMatchers.any());
+        verify(boardScrapRepository, never()).insertIfAbsent(org.mockito.ArgumentMatchers.anyLong(), org.mockito.ArgumentMatchers.anyLong());
     }
 
     @Test
@@ -77,7 +77,7 @@ class BoardScrapServiceUnitTest {
                 .isInstanceOfSatisfying(AppException.class, e ->
                         assertThat(e.getErrorCode()).isEqualTo(BoardErrorCode.BOARD_SCRAP_BLOCKED));
 
-        verify(boardScrapRepository, never()).saveAndFlush(org.mockito.ArgumentMatchers.any());
+        verify(boardScrapRepository, never()).insertIfAbsent(org.mockito.ArgumentMatchers.anyLong(), org.mockito.ArgumentMatchers.anyLong());
     }
 
     private Account loginAccount(Long accountId) {

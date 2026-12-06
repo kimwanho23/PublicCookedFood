@@ -36,6 +36,16 @@ public interface BoardStatsRepository extends JpaRepository<BoardStats, Long> {
     @Query("UPDATE BoardStats s SET s.totalViews = s.totalViews + :delta, s.updatedAt = CURRENT_TIMESTAMP WHERE s.boardId = :boardId")
     int addViews(@Param("boardId") Long boardId, @Param("delta") Long delta);
 
+    /**
+     * 최초 행 생성과 조회수 증가를 한 문장으로 처리한다. 새 행의 total_views는 delta로 시작한다.
+     */
+    @Modifying(flushAutomatically = true)
+    @Query(value = "INSERT INTO board_stats (board_id, total_views, total_likes, total_comments, score, updated_at) " +
+            "VALUES (:boardId, :delta, 0, 0, 0, CURRENT_TIMESTAMP(6)) " +
+            "ON DUPLICATE KEY UPDATE total_views = total_views + :delta, updated_at = CURRENT_TIMESTAMP(6)",
+            nativeQuery = true)
+    int upsertAddViews(@Param("boardId") Long boardId, @Param("delta") Long delta);
+
     @Modifying
     @Query("UPDATE BoardStats s SET s.totalViews = :totalViews, s.updatedAt = CURRENT_TIMESTAMP WHERE s.boardId = :boardId")
     int updateTotalViews(@Param("boardId") Long boardId, @Param("totalViews") Long totalViews);

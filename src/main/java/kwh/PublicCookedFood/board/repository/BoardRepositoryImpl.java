@@ -10,7 +10,9 @@ import com.querydsl.jpa.impl.JPAQuery;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import kwh.PublicCookedFood.account.domain.QAccount;
 import kwh.PublicCookedFood.board.domain.Board;
+import kwh.PublicCookedFood.board.domain.BoardFeaturedStatus;
 import kwh.PublicCookedFood.board.domain.QBoard;
+import kwh.PublicCookedFood.board.domain.QBoardFeatured;
 import kwh.PublicCookedFood.board.domain.QBoardSection;
 import kwh.PublicCookedFood.common.persistence.SoftDeleteState;
 import kwh.PublicCookedFood.board.domain.QBoardStats;
@@ -31,6 +33,7 @@ public class BoardRepositoryImpl implements BoardRepositoryCustom {
     private static final QAccount ACCOUNT = QAccount.account;
     private static final QBoardSection SECTION = QBoardSection.boardSection;
     private static final QBoardStats BOARD_STATS = QBoardStats.boardStats;
+    private static final QBoardFeatured BOARD_FEATURED = QBoardFeatured.boardFeatured;
     private static final PathBuilder<Board> BOARD_PATH = new PathBuilder<>(Board.class, BOARD.getMetadata());
 
     private final JPAQueryFactory queryFactory;
@@ -44,6 +47,9 @@ public class BoardRepositoryImpl implements BoardRepositoryCustom {
                 .join(BOARD.account, ACCOUNT).fetchJoin()
                 .leftJoin(BOARD.section, SECTION).fetchJoin();
 
+        if (safeQuery.order() == BoardPageQuery.Order.FEATURED) {
+            contentQuery.join(BOARD_FEATURED).on(BOARD_FEATURED.boardId.eq(BOARD.id));
+        }
         if (safeQuery.order().usesStatsJoin()) {
             contentQuery.leftJoin(BOARD_STATS).on(BOARD_STATS.boardId.eq(BOARD.id));
         }
@@ -58,8 +64,8 @@ public class BoardRepositoryImpl implements BoardRepositoryCustom {
                 .join(BOARD.account, ACCOUNT)
                 .leftJoin(BOARD.section, SECTION);
 
-        if (safeQuery.order().requiresStatsPredicate()) {
-            countQuery.leftJoin(BOARD_STATS).on(BOARD_STATS.boardId.eq(BOARD.id));
+        if (safeQuery.order() == BoardPageQuery.Order.FEATURED) {
+            countQuery.join(BOARD_FEATURED).on(BOARD_FEATURED.boardId.eq(BOARD.id));
         }
 
         return PageableExecutionUtils.getPage(
@@ -79,13 +85,14 @@ public class BoardRepositoryImpl implements BoardRepositoryCustom {
                 safeQuery.section(),
                 BoardPageQuery.AuthorFilter.any(),
                 BoardPageQuery.VisibilityFilter.visibleToAll(),
-                safeQuery.featuredThreshold(),
+                BoardPageQuery.FeaturedThreshold.none(),
                 safeQuery.pageable()
         ));
 
         return queryFactory
                 .select(BOARD.id)
                 .from(BOARD)
+                .join(BOARD_FEATURED).on(BOARD_FEATURED.boardId.eq(BOARD.id))
                 .leftJoin(BOARD.section, SECTION)
                 .leftJoin(BOARD_STATS).on(BOARD_STATS.boardId.eq(BOARD.id))
                 .where(where)
@@ -127,10 +134,8 @@ public class BoardRepositoryImpl implements BoardRepositoryCustom {
         query.author().authorId().ifPresent(authorId -> builder.and(ACCOUNT.id.eq(authorId)));
         query.section().sectionKey().ifPresent(sectionKey -> builder.and(SECTION.sectionKey.eq(sectionKey)));
         query.search().searchText().ifPresent(search -> builder.and(BOARD.title.contains(search)));
-        if (query.featuredThreshold().minimumLikes().isPresent()) {
-            long featuredThreshold = query.featuredThreshold().minimumLikes()
-                    .orElseThrow(() -> new IllegalStateException("featured threshold must be present"));
-            builder.and(totalLikes().goe(featuredThreshold));
+        if (query.order() == BoardPageQuery.Order.FEATURED) {
+            builder.and(BOARD_FEATURED.status.eq(BoardFeaturedStatus.ACTIVE));
         }
         return builder;
     }
