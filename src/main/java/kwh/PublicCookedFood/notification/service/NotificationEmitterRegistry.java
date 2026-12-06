@@ -13,9 +13,19 @@ final class NotificationEmitterRegistry {
     private final Map<Long, EmitterBucket> emittersByReceiver = new ConcurrentHashMap<>();
     private final AtomicLong emitterSequence = new AtomicLong();
 
+    /**
+     * 등록과 마지막 연결 제거(remove)를 같은 키의 compute 안에서 처리해 직렬화한다.
+     * 재연결이 이전 연결 정리와 겹쳐도 새 연결이 들어간 버킷이 맵에서 제거되지 않는다.
+     */
     EmitterSession register(Long receiverId, long timeoutMs) {
-        return emittersByReceiver.computeIfAbsent(receiverId, EmitterBucket::new)
-                .register(emitterSequence.incrementAndGet(), timeoutMs);
+        long sequence = emitterSequence.incrementAndGet();
+        EmitterSession[] registered = new EmitterSession[1];
+        emittersByReceiver.compute(receiverId, (id, bucket) -> {
+            EmitterBucket target = bucket == null ? new EmitterBucket(id) : bucket;
+            registered[0] = target.register(sequence, timeoutMs);
+            return target;
+        });
+        return registered[0];
     }
 
     List<EmitterSession> sessionsForReceiver(Long receiverId) {
@@ -41,14 +51,10 @@ final class NotificationEmitterRegistry {
     }
 
     void remove(Long receiverId, String emitterId) {
-        EmitterBucket emitterBucket = emittersByReceiver.get(receiverId);
-        if (emitterBucket == null) {
-            return;
-        }
-        emitterBucket.remove(emitterId);
-        if (emitterBucket.isEmpty()) {
-            emittersByReceiver.remove(receiverId, emitterBucket);
-        }
+        emittersByReceiver.computeIfPresent(receiverId, (id, bucket) -> {
+            bucket.remove(emitterId);
+            return bucket.isEmpty() ? null : bucket;
+        });
     }
 
     boolean isEmpty() {

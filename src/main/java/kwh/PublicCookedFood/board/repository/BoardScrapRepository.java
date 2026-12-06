@@ -55,4 +55,12 @@ public interface BoardScrapRepository extends JpaRepository<BoardScrap, Long> {
                                                              @Param("excludeBlocked") boolean excludeBlocked,
                                                              @Param("blockedAccountIds") Collection<Long> blockedAccountIds,
                                                              Pageable pageable);
+
+    /**
+     * 유니크 제약 충돌을 예외 없이 무시하는 원자적 삽입. 신규 삽입이면 1, 이미 있으면 0을 반환한다.
+     */
+    @Modifying(flushAutomatically = true)
+    @Query(value = "INSERT IGNORE INTO board_scrap (account_id, board_id, regTime, updateTime) " +
+            "VALUES (:accountId, :boardId, CURRENT_TIMESTAMP(6), CURRENT_TIMESTAMP(6))", nativeQuery = true)
+    int insertIfAbsent(@Param("boardId") Long boardId, @Param("accountId") Long accountId);
 }

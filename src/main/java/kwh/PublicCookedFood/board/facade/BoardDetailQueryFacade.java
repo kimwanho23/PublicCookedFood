@@ -32,7 +32,7 @@ public class BoardDetailQueryFacade {
                                                Pageable pageable,
                                                boolean increaseViews) {
         BoardViewer viewer = BoardViewer.from(account);
-        BoardDetailResponse board = boardDetailQueryService.getBoardDetail(boardId);
+        BoardDetailResponse board = boardDetailQueryService.getBoardDetail(boardId, account);
         if (boardAuthorizationPolicy.isViewRestricted(viewer, board.getAccountId())) {
             throw new AppException(BoardErrorCode.BOARD_VIEW_BLOCKED);
         }

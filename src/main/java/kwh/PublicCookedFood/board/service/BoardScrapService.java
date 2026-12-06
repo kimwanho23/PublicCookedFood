@@ -42,18 +42,15 @@ public class BoardScrapService {
                 .orElseThrow(() -> new AppException(CommonErrorCode.RESOURCE_NOT_FOUND, "유효하지 않은 사용자입니다."));
         Board board = boardRepository.findByIdWithAccountAndState(boardId, SoftDeleteState.ACTIVE)
                 .orElseThrow(() -> new AppException(CommonErrorCode.RESOURCE_NOT_FOUND, "유효하지 않은 게시글입니다."));
+        if (board.isHiddenByReport()) {
+            throw new AppException(CommonErrorCode.RESOURCE_NOT_FOUND, "유효하지 않은 게시글입니다.");
+        }
         if (board.getAccount() != null && accountBlockService.isEitherBlocked(accountId, board.getAccount().getId())) {
             throw new AppException(BoardErrorCode.BOARD_SCRAP_BLOCKED);
         }
 
-        try {
-            boardScrapRepository.saveAndFlush(BoardScrap.builder()
-                    .account(account)
-                    .board(board)
-                    .build());
-        } catch (DataIntegrityViolationException ignored) {
-            // 동시 요청 경합으로 unique 제약에 걸린 경우에는 이미 저장된 상태로 간주한다.
-        }
+        // 동시 중복 요청은 유니크 제약에서 무시되며 이미 저장된 상태로 간주한다.
+        boardScrapRepository.insertIfAbsent(board.getId(), account.getId());
     }
 
     @Transactional

@@ -73,7 +73,7 @@ class BoardDetailQueryFacadeUnitTest {
         BoardDetailResponse beforeIncrease = detail(boardId);
         Page<CommentNodeView> emptyComments = Page.empty(pageable);
 
-        when(boardDetailQueryService.getBoardDetail(boardId)).thenReturn(beforeIncrease);
+        when(boardDetailQueryService.getBoardDetail(boardId, null)).thenReturn(beforeIncrease);
         when(boardAuthorizationPolicy.isViewRestricted(eq(BoardViewer.anonymous()), eq(1L))).thenReturn(false);
         when(boardCounterService.getDetailCounters(boardId, BoardViewer.anonymous(), true)).thenReturn(new BoardCounters(101L, 0L, 0L));
         when(boardScrapService.getScrapCount(boardId)).thenReturn(0L);
@@ -84,7 +84,7 @@ class BoardDetailQueryFacadeUnitTest {
         boardDetailQueryFacade.loadBoardDetail(boardId, null, pageable, true);
 
         verify(boardCounterService, times(1)).getDetailCounters(boardId, BoardViewer.anonymous(), true);
-        verify(boardDetailQueryService, times(1)).getBoardDetail(boardId);
+        verify(boardDetailQueryService, times(1)).getBoardDetail(boardId, null);
     }
 
     @Test
@@ -94,7 +94,7 @@ class BoardDetailQueryFacadeUnitTest {
         BoardDetailResponse board = detail(boardId);
         Page<CommentNodeView> emptyComments = Page.empty(pageable);
 
-        when(boardDetailQueryService.getBoardDetail(boardId)).thenReturn(board);
+        when(boardDetailQueryService.getBoardDetail(boardId, null)).thenReturn(board);
         when(boardAuthorizationPolicy.isViewRestricted(eq(BoardViewer.anonymous()), eq(1L))).thenReturn(false);
         when(boardCounterService.getDetailCounters(boardId, BoardViewer.anonymous(), false)).thenReturn(new BoardCounters(100L, 0L, 0L));
         when(boardScrapService.getScrapCount(boardId)).thenReturn(0L);
@@ -105,7 +105,7 @@ class BoardDetailQueryFacadeUnitTest {
         boardDetailQueryFacade.loadBoardDetail(boardId, null, pageable, false);
 
         verify(boardCounterService, times(1)).getDetailCounters(boardId, BoardViewer.anonymous(), false);
-        verify(boardDetailQueryService, times(1)).getBoardDetail(boardId);
+        verify(boardDetailQueryService, times(1)).getBoardDetail(boardId, null);
     }
 
     @Test
@@ -114,7 +114,7 @@ class BoardDetailQueryFacadeUnitTest {
         Pageable pageable = PageRequest.of(0, 20);
         BoardDetailResponse board = detail(boardId);
 
-        when(boardDetailQueryService.getBoardDetail(boardId)).thenReturn(board);
+        when(boardDetailQueryService.getBoardDetail(boardId, null)).thenReturn(board);
         when(boardAuthorizationPolicy.isViewRestricted(eq(BoardViewer.anonymous()), eq(1L))).thenReturn(true);
 
         assertThatThrownBy(() -> boardDetailQueryFacade.loadBoardDetail(boardId, null, pageable, true))

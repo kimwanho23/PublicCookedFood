@@ -1,5 +1,6 @@
 package kwh.PublicCookedFood.config;
 
+import kwh.PublicCookedFood.board.service.support.BoardContentSanitizer;
 import kwh.PublicCookedFood.config.oauth2.CustomOAuth2AccountService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -68,7 +69,10 @@ public class SecurityConfig {
     @Bean
     protected SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-                .headers(headers -> headers.frameOptions(frameOptions -> frameOptions.sameOrigin()))
+                .headers(headers -> headers
+                        .frameOptions(frameOptions -> frameOptions.sameOrigin())
+                        // 2차 방어: 본문 iframe은 서버 정제와 별개로 브라우저에서도 허용 제공자만 로드한다.
+                        .contentSecurityPolicy(csp -> csp.policyDirectives(BoardContentSanitizer.FRAME_SRC_POLICY)))
 
                 .addFilterBefore(loginThrottleFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(saveRequestFilter, UsernamePasswordAuthenticationFilter.class)

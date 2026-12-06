@@ -75,18 +75,29 @@ class AccountBlockServiceUnitTest {
     }
 
     @Test
-    void block_returnsFalseWhenDuplicateConstraintRaisedByRaceCondition() {
+    void block_returnsFalseWhenConcurrentRequestAlreadyInserted() {
         Account blocker = createAccount(1L, "blocker@test.com");
         Account blocked = createAccount(2L, "blocked@test.com");
-        when(accountBlockRepository.existsByBlockerIdAndBlockedId(1L, 2L)).thenReturn(false, true);
+        when(accountBlockRepository.existsByBlockerIdAndBlockedId(1L, 2L)).thenReturn(false);
         when(accountRepository.findById(1L)).thenReturn(Optional.of(blocker));
         when(accountRepository.findById(2L)).thenReturn(Optional.of(blocked));
-        when(accountBlockRepository.saveAndFlush(any(AccountBlock.class)))
-                .thenThrow(new DataIntegrityViolationException("duplicate key"));
+        when(accountBlockRepository.insertIfAbsent(1L, 2L)).thenReturn(0);
 
         boolean created = accountBlockService.block(1L, 2L);
 
         assertThat(created).isFalse();
+    }
+
+    @Test
+    void block_returnsTrueWhenNewlyInserted() {
+        Account blocker = createAccount(1L, "blocker@test.com");
+        Account blocked = createAccount(2L, "blocked@test.com");
+        when(accountBlockRepository.existsByBlockerIdAndBlockedId(1L, 2L)).thenReturn(false);
+        when(accountRepository.findById(1L)).thenReturn(Optional.of(blocker));
+        when(accountRepository.findById(2L)).thenReturn(Optional.of(blocked));
+        when(accountBlockRepository.insertIfAbsent(1L, 2L)).thenReturn(1);
+
+        assertThat(accountBlockService.block(1L, 2L)).isTrue();
     }
 
     @Test

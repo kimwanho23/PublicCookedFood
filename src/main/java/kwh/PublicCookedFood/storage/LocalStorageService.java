@@ -94,16 +94,16 @@ public class LocalStorageService implements StorageService {
     }
 
     @Override
-    public void delete(StorageCategory category, String savedFilename) {
+    public boolean delete(StorageCategory category, String savedFilename) {
         if (savedFilename == null || savedFilename.isBlank()) {
-            return;
+            return true;
         }
 
         Path categoryDir = rootPath.resolve(category.getDirectoryName()).normalize();
         Path targetPath = StoragePathUtils.resolvePathUnderDirectory(categoryDir, savedFilename);
         if (targetPath == null) {
             log.warn("허용되지 않은 파일명으로 삭제 요청이 들어왔습니다. filename={}", savedFilename);
-            return;
+            return true;
         }
         if (category == StorageCategory.IMAGE && !Files.exists(targetPath)) {
             Path legacyPath = StoragePathUtils.resolvePathUnderDirectory(rootPath, savedFilename); // 기존 이미지 저장 경로 호환
@@ -113,12 +113,11 @@ public class LocalStorageService implements StorageService {
         }
         try {
             Files.deleteIfExists(targetPath);
-            if (category == StorageCategory.IMAGE) {
-                deleteOriginalImageCopies(categoryDir, savedFilename);
-            }
         } catch (IOException e) {
             log.warn("파일 삭제에 실패했습니다. path={}", targetPath, e);
+            return false;
         }
+        return category != StorageCategory.IMAGE || deleteOriginalImageCopies(categoryDir, savedFilename);
     }
 
     private String extractFileExtension(String originalFilename) {
@@ -268,14 +267,14 @@ public class LocalStorageService implements StorageService {
         }
     }
 
-    private void deleteOriginalImageCopies(Path categoryDir, String savedFilename) {
+    private boolean deleteOriginalImageCopies(Path categoryDir, String savedFilename) {
         String baseName = StoragePathUtils.extractBaseFilename(savedFilename);
         if (baseName.isBlank()) {
-            return;
+            return true;
         }
         Path originalDir = categoryDir.resolve(ORIGINAL_IMAGE_DIRECTORY).normalize();
         if (!Files.isDirectory(originalDir)) {
-            return;
+            return true;
         }
 
         String pattern = baseName + ORIGINAL_IMAGE_SUFFIX + ".*";
@@ -285,7 +284,9 @@ public class LocalStorageService implements StorageService {
             }
         } catch (IOException e) {
             log.warn("원본 이미지 사본 삭제에 실패했습니다. filename={}", savedFilename, e);
+            return false;
         }
+        return true;
     }
 
     private String buildOriginalSavedFilename(String savedFilename, String originalExtension) {

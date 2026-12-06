@@ -44,19 +44,14 @@ public class BookmarkService {
                 .orElseThrow(() -> new IllegalArgumentException("Account not found"));
         Recipe_INFO recipe = recipeInfoRepository.findByRecipeID(command.recipeId())
                 .orElseThrow(() -> new IllegalArgumentException("Recipe not found"));
-        try {
-            return bookmarkRepository.findByAccountAndRecipeID(account, recipe)
-                    .map(existing -> existing)
-                    .orElseGet(() -> {
-                        Bookmark saved = bookmarkRepository.saveAndFlush(Bookmark.of(account, recipe));
-                        recipeStatsMutationService.adjustBookmarkCount(recipe.getRecipeID(), 1L);
-                        recipeScoreEventPublisher.publishRecalculateRequest(recipe.getRecipeID(), "BOOKMARK_ADDED");
-                        return saved;
-                    });
-        } catch (DataIntegrityViolationException e) {
-            return bookmarkRepository.findByAccountAndRecipeID(account, recipe)
-                    .orElseThrow(() -> e);
+        // 동시 중복 요청은 유니크 제약에서 무시된다. 통계·이벤트는 신규 삽입일 때만 한 번 반영한다.
+        if (bookmarkRepository.insertIfAbsent(account.getId(), recipe.getRowNUM()) == 1) {
+            recipeStatsMutationService.adjustBookmarkCount(recipe.getRecipeID(), 1L);
+            recipeScoreEventPublisher.publishRecalculateRequest(recipe.getRecipeID(), "BOOKMARK_ADDED");
         }
+        // 잠금 읽기라서 REPEATABLE READ에서도 다른 트랜잭션이 방금 커밋한 북마크가 조회된다.
+        return bookmarkRepository.findForUpdate(account.getId(), recipe.getRowNUM())
+                .orElseThrow(() -> new IllegalStateException("Bookmark not found after insert"));
     }
 
     @Transactional

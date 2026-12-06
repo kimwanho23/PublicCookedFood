@@ -67,14 +67,14 @@ class BookmarkServiceTest {
 
         when(accountRepository.findById(2L)).thenReturn(Optional.of(account));
         when(recipeInfoRepository.findByRecipeID(5L)).thenReturn(Optional.of(recipe));
-        when(bookmarkRepository.findByAccountAndRecipeID(account, recipe)).thenReturn(Optional.empty());
-        when(bookmarkRepository.saveAndFlush(any(Bookmark.class))).thenReturn(Bookmark.of(account, recipe));
+        when(bookmarkRepository.insertIfAbsent(2L, 5L)).thenReturn(1);
+        when(bookmarkRepository.findForUpdate(2L, 5L)).thenReturn(Optional.of(Bookmark.of(account, recipe)));
 
         Bookmark saved = bookmarkService.save(request);
 
         assertThat(saved.getAccount()).isSameAs(account);
         assertThat(saved.getRecipeID()).isSameAs(recipe);
-        verify(bookmarkRepository).saveAndFlush(any(Bookmark.class));
+        verify(bookmarkRepository).insertIfAbsent(2L, 5L);
         verify(recipeStatsMutationService).adjustBookmarkCount(5L, 1L);
         verify(recipeScoreEventPublisher).publishRecalculateRequest(5L, "BOOKMARK_ADDED");
     }
@@ -88,12 +88,12 @@ class BookmarkServiceTest {
 
         when(accountRepository.findById(3L)).thenReturn(Optional.of(account));
         when(recipeInfoRepository.findByRecipeID(7L)).thenReturn(Optional.of(recipe));
-        when(bookmarkRepository.findByAccountAndRecipeID(account, recipe)).thenReturn(Optional.of(existing));
+        when(bookmarkRepository.insertIfAbsent(3L, 7L)).thenReturn(0);
+        when(bookmarkRepository.findForUpdate(3L, 7L)).thenReturn(Optional.of(existing));
 
         Bookmark saved = bookmarkService.save(request);
 
         assertThat(saved).isSameAs(existing);
-        verify(bookmarkRepository, never()).saveAndFlush(any(Bookmark.class));
         verify(recipeStatsMutationService, never()).adjustBookmarkCount(7L, 1L);
         verify(recipeScoreEventPublisher, never()).publishRecalculateRequest(7L, "BOOKMARK_ADDED");
     }

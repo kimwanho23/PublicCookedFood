@@ -30,17 +30,10 @@ public class AccountBlockService {
             return false;
         }
 
-        Account blocker = getAccountById(blockerId);
-        Account blocked = getAccountById(blockedId);
-        try {
-            accountBlockRepository.saveAndFlush(AccountBlock.of(blocker, blocked));
-            return true;
-        } catch (DataIntegrityViolationException e) {
-            if (accountBlockRepository.existsByBlockerIdAndBlockedId(blockerId, blockedId)) {
-                return false;
-            }
-            throw e;
-        }
+        getAccountById(blockerId);
+        getAccountById(blockedId);
+        // 동시 중복 요청은 유니크 제약에서 무시된다. 신규 삽입만 true를 반환한다.
+        return accountBlockRepository.insertIfAbsent(blockerId, blockedId) == 1;
     }
 
     @Transactional

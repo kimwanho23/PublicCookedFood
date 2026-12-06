@@ -3,7 +3,9 @@ package kwh.PublicCookedFood.notification.service;
 import kwh.PublicCookedFood.common.error.AppException;
 import kwh.PublicCookedFood.config.properties.NotificationSseProperties;
 import kwh.PublicCookedFood.notification.error.NotificationErrorCode;
+import kwh.PublicCookedFood.notification.service.relay.NotificationRelayPublisher;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.ObjectProvider;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -30,6 +32,7 @@ public class NotificationSseService {
     private final AtomicLong lastLoggedAttempts = new AtomicLong(0);
     private final AtomicLong lastLoggedFailures = new AtomicLong(0);
     private final NotificationSseProperties notificationSseProperties;
+    private final ObjectProvider<NotificationRelayPublisher> relayPublisherProvider;
 
     public boolean isSseEnabled() {
         return notificationSseProperties.enabled();
@@ -45,8 +48,33 @@ public class NotificationSseService {
         return session.emitter();
     }
 
+    /**
+     * 커밋 후 알림 ID를 모든 서버에 중계한다. 중계 설정이 없거나 발행에 실패하면 현재 서버의 연결에만 전달한다.
+     */
     public void publishNotificationAfterCommit(Long receiverId, Long notificationId) {
-        runAfterCommitOrNow(() -> sendNotificationEvent(receiverId, notificationId));
+        runAfterCommitOrNow(() -> relayOrDeliverLocally(receiverId, notificationId));
+    }
+
+    /**
+     * 이 서버에 연결된 수신자의 SSE 연결로 알림 이벤트를 보낸다. 서버 간 중계 메시지를 받았을 때 호출된다.
+     */
+    public void deliverLocally(Long receiverId, Long notificationId) {
+        sendNotificationEvent(receiverId, notificationId);
+    }
+
+    private void relayOrDeliverLocally(Long receiverId, Long notificationId) {
+        NotificationRelayPublisher relayPublisher = relayPublisherProvider.getIfAvailable();
+        if (relayPublisher == null) {
+            deliverLocally(receiverId, notificationId);
+            return;
+        }
+        try {
+            relayPublisher.publish(receiverId, notificationId);
+        } catch (RuntimeException e) {
+            log.warn("Failed to relay notification. Delivering to local connections only. receiverId={}, notificationId={}",
+                    receiverId, notificationId, e);
+            deliverLocally(receiverId, notificationId);
+        }
     }
 
     public void clearEmittersAfterCommit(Long receiverId) {
