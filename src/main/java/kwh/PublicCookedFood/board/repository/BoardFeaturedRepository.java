@@ -11,8 +11,6 @@ import java.util.List;
 
 public interface BoardFeaturedRepository extends JpaRepository<BoardFeatured, Long> {
 
-    boolean existsByBoardIdAndStatus(Long boardId, BoardFeaturedStatus status);
-
     @Query("""
             select f.boardId
             from BoardFeatured f

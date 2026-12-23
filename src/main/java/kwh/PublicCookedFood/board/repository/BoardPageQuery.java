@@ -18,7 +18,6 @@ public final class BoardPageQuery {
     private final SectionFilter section;
     private final AuthorFilter author;
     private final VisibilityFilter visibility;
-    private final FeaturedThreshold featuredThreshold;
     private final Pageable pageable;
 
     public BoardPageQuery(SoftDeleteState state,
@@ -27,7 +26,6 @@ public final class BoardPageQuery {
                           SectionFilter section,
                           AuthorFilter author,
                           VisibilityFilter visibility,
-                          FeaturedThreshold featuredThreshold,
                           Pageable pageable) {
         this.state = Objects.requireNonNull(state, "state");
         this.order = Objects.requireNonNull(order, "order");
@@ -35,7 +33,6 @@ public final class BoardPageQuery {
         this.section = section == null ? SectionFilter.all() : section;
         this.author = author == null ? AuthorFilter.any() : author;
         this.visibility = visibility == null ? VisibilityFilter.visibleToAll() : visibility;
-        this.featuredThreshold = featuredThreshold == null ? FeaturedThreshold.none() : featuredThreshold;
         this.pageable = Objects.requireNonNull(pageable, "pageable");
     }
 
@@ -63,10 +60,6 @@ public final class BoardPageQuery {
         return visibility;
     }
 
-    public FeaturedThreshold featuredThreshold() {
-        return featuredThreshold;
-    }
-
     public Pageable pageable() {
         return pageable;
     }
@@ -80,10 +73,6 @@ public final class BoardPageQuery {
 
         public boolean usesStatsJoin() {
             return this != RECENT;
-        }
-
-        public boolean requiresStatsPredicate() {
-            return this == FEATURED;
         }
     }
 
@@ -241,49 +230,6 @@ public final class BoardPageQuery {
 
         public Collection<Long> blockedAccountIds() {
             return blockedAccountIds;
-        }
-    }
-
-    public interface FeaturedThreshold {
-
-        static FeaturedThreshold none() {
-            return None.INSTANCE;
-        }
-
-        static FeaturedThreshold atLeast(long likes) {
-            return new MinimumLikes(likes);
-        }
-
-        default Optional<Long> minimumLikes() {
-            return Optional.empty();
-        }
-
-        final class None implements FeaturedThreshold {
-            private static final None INSTANCE = new None();
-
-            private None() {
-            }
-        }
-
-        final class MinimumLikes implements FeaturedThreshold {
-
-            private final long likes;
-
-            private MinimumLikes(long likes) {
-                if (likes <= 0) {
-                    throw new IllegalArgumentException("featured likes threshold must be positive");
-                }
-                this.likes = likes;
-            }
-
-            public long likes() {
-                return likes;
-            }
-
-            @Override
-            public Optional<Long> minimumLikes() {
-                return Optional.of(likes);
-            }
         }
     }
 

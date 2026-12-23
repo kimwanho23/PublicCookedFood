@@ -26,8 +26,6 @@ public interface BookmarkRepository extends JpaRepository<Bookmark, Long> {
 
    boolean existsByAccountAndRecipeID(Account account, Recipe_INFO recipeID);
 
-   Optional<Bookmark> findByAccountAndRecipeID(Account account, Recipe_INFO recipeID);
-
    /**
     * 유니크 제약 충돌을 예외 없이 무시하는 원자적 삽입. 신규 삽입이면 1, 이미 있으면 0을 반환한다.
     * recipeRowNum은 Recipe_INFO의 PK(row_NUM)다.

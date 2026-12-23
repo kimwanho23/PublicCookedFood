@@ -1,7 +1,6 @@
 package kwh.PublicCookedFood.board.facade;
 
 import kwh.PublicCookedFood.board.application.query.BoardCardViewAssembler;
-import kwh.PublicCookedFood.board.application.query.view.BoardCardView;
 import kwh.PublicCookedFood.board.application.query.view.BoardListPageView;
 import kwh.PublicCookedFood.board.domain.Board;
 import kwh.PublicCookedFood.board.domain.BoardPolicy;

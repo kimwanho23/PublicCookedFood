@@ -30,10 +30,6 @@ public class AccountAuditPublisher {
         dispatcher.publishAccountAction(AccountActionAuditType.ACCOUNT_PROFILE_UPDATE_FAILED_USER_NOT_FOUND, accountId);
     }
 
-    public void accountProfileUpdateFailed(Long accountId, String reason) {
-        dispatcher.publishAccountAction(AccountActionAuditType.ACCOUNT_PROFILE_UPDATE_FAILED, accountId, reason);
-    }
-
     public void accountBlockAdd(Long blockerId, Long targetAccountId) {
         dispatcher.publishAccountAction(AccountActionAuditType.ACCOUNT_BLOCK_ADD, blockerId, targetAccountId);
     }

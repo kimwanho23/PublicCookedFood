@@ -64,9 +64,4 @@ public class RecipeStats {
                 .updatedAt(LocalDateTime.now())
                 .build();
     }
-
-    public void updateBookmarksAndScore(long totalBookmarks, BigDecimal score) {
-        this.totalBookmarks = Math.max(0L, totalBookmarks);
-        this.score = score == null ? BigDecimal.ZERO : score;
-    }
 }

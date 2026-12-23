@@ -108,9 +108,4 @@ public class BoardReport extends BaseTimeEntity {
         this.processedNote = processedNote;
         this.processedTime = processedTime == null ? LocalDateTime.now() : processedTime;
     }
-
-    public void applyRiskSignals(Integer priorityScore, boolean suspicious) {
-        this.priorityScore = priorityScore == null ? 0 : Math.max(priorityScore, 0);
-        this.suspicious = suspicious;
-    }
 }

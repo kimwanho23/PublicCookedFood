@@ -2,9 +2,7 @@ package kwh.PublicCookedFood.metrics.popular;
 
 import kwh.PublicCookedFood.board.domain.BoardSection;
 import kwh.PublicCookedFood.common.persistence.SoftDeleteState;
-import kwh.PublicCookedFood.board.repository.BoardPageQuery;
 import kwh.PublicCookedFood.board.repository.BoardRepository;
-import kwh.PublicCookedFood.board.repository.BoardSnapshotQuery;
 import kwh.PublicCookedFood.board.service.query.BoardSectionQueryService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

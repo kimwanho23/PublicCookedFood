@@ -18,8 +18,6 @@ public interface LikesRepository extends JpaRepository<Likes, Long> {
 
     Boolean existsByBoardIdAndAccountId(Long boardId, Long accountId);
 
-    Optional<Likes> findByBoardIdAndAccountId(Long boardId, Long accountId);
-
     /**
      * 유니크 제약 충돌을 예외 없이 무시하는 원자적 삽입. 신규 삽입이면 1, 이미 있으면 0을 반환한다.
      */

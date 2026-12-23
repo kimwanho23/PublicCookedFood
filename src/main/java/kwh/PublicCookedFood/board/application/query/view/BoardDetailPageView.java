@@ -5,7 +5,6 @@ import kwh.PublicCookedFood.board.dto.response.BoardDetailResponse;
 import lombok.Getter;
 import org.springframework.data.domain.Page;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;

@@ -23,34 +23,12 @@ public interface CommentsRepository extends JpaRepository<Comments, Long> {
             "AND (c.state = :activeState OR c.state = :deletedState) " +
             "AND (:excludeBlocked = false OR c.account.id NOT IN :blockedAccountIds) " +
             "ORDER BY c.regTime ASC")
-    List<Comments> findParentCommentsWithAccountByBoardIdOrderByRegTimeAsc(@Param("postId") Long postId,
-                                                                           @Param("activeState") SoftDeleteState activeState,
-                                                                           @Param("deletedState") SoftDeleteState deletedState,
-                                                                           @Param("excludeBlocked") boolean excludeBlocked,
-                                                                           @Param("blockedAccountIds") Collection<Long> blockedAccountIds);
-
-    @Query("SELECT c FROM Comments c " +
-            "JOIN FETCH c.account " +
-            "WHERE c.board.id = :postId AND c.parent IS NULL " +
-            "AND (c.state = :activeState OR c.state = :deletedState) " +
-            "AND (:excludeBlocked = false OR c.account.id NOT IN :blockedAccountIds) " +
-            "ORDER BY c.regTime ASC")
     Slice<Comments> findParentCommentsPageWithAccountByBoardIdOrderByRegTimeAsc(@Param("postId") Long postId,
                                                                                  @Param("activeState") SoftDeleteState activeState,
                                                                                  @Param("deletedState") SoftDeleteState deletedState,
                                                                                  @Param("excludeBlocked") boolean excludeBlocked,
                                                                                  @Param("blockedAccountIds") Collection<Long> blockedAccountIds,
                                                                                  Pageable pageable);
-
-    @Query("SELECT c FROM Comments c " +
-            "WHERE c.board.id = :postId AND c.parent IS NULL " +
-            "AND (c.state = :activeState OR c.state = :deletedState) " +
-            "AND (:excludeBlocked = false OR c.account.id NOT IN :blockedAccountIds)")
-    List<Comments> findParentCommentsByBoardId(@Param("postId") Long postId,
-                                               @Param("activeState") SoftDeleteState activeState,
-                                               @Param("deletedState") SoftDeleteState deletedState,
-                                               @Param("excludeBlocked") boolean excludeBlocked,
-                                               @Param("blockedAccountIds") Collection<Long> blockedAccountIds);
 
     Long countByBoardIdAndState(Long boardId, SoftDeleteState state);
 
