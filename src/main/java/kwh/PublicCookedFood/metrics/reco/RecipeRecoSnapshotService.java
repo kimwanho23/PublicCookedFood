@@ -33,10 +33,10 @@ public class RecipeRecoSnapshotService {
 
     public static final String SLOT_LUNCH = "LUNCH";
     public static final String SLOT_DINNER = "DINNER";
-    private static final String DEFAULT_LUNCH_KEYWORDS = "밥,국,찌개,면,볶음,덮밥";
-    private static final String DEFAULT_DINNER_KEYWORDS = "구이,찜,탕,전골,조림,볶음";
-    private static final int FALLBACK_CANDIDATE_POOL_MULTIPLIER = 5;
-    private static final int MAX_STATS_FETCH_PAGES = 20;
+    static final String DEFAULT_LUNCH_KEYWORDS = "밥,국,찌개,면,볶음,덮밥";
+    static final String DEFAULT_DINNER_KEYWORDS = "구이,찜,탕,전골,조림,볶음";
+    private static final int CANDIDATE_POOL_MULTIPLIER = 5;
+    static final int MAX_STATS_FETCH_PAGES = 20;
 
     private final RecipeRecoSnapshotRepository snapshotRepository;
     private final Recipe_INFO_Repository recipeInfoRepository;
@@ -343,17 +343,17 @@ public class RecipeRecoSnapshotService {
         return SLOT_LUNCH;
     }
 
-    private int resolveCandidatePoolSize(int limit) {
+    static int resolveCandidatePoolSize(int limit) {
         if (limit <= 0) {
             return 1;
         }
-        if (limit > Integer.MAX_VALUE / FALLBACK_CANDIDATE_POOL_MULTIPLIER) {
+        if (limit > Integer.MAX_VALUE / CANDIDATE_POOL_MULTIPLIER) {
             return Integer.MAX_VALUE;
         }
-        return Math.max(limit, limit * FALLBACK_CANDIDATE_POOL_MULTIPLIER);
+        return Math.max(limit, limit * CANDIDATE_POOL_MULTIPLIER);
     }
 
-    private int countKeywordMatches(Recipe_INFO recipe, List<String> keywords) {
+    static int countKeywordMatches(Recipe_INFO recipe, List<String> keywords) {
         if (recipe == null || keywords == null || keywords.isEmpty()) {
             return 0;
         }
@@ -379,7 +379,7 @@ public class RecipeRecoSnapshotService {
         return matches;
     }
 
-    private List<String> parseKeywords(String rawKeywords, String defaults) {
+    static List<String> parseKeywords(String rawKeywords, String defaults) {
         String source = (rawKeywords == null || rawKeywords.isBlank()) ? defaults : rawKeywords;
         return Arrays.stream(source.split(","))
                 .map(String::trim)
@@ -387,7 +387,7 @@ public class RecipeRecoSnapshotService {
                 .toList();
     }
 
-    private String normalizeText(String value) {
+    private static String normalizeText(String value) {
         if (value == null) {
             return "";
         }

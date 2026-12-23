@@ -6,6 +6,7 @@ import jakarta.validation.ConstraintViolationException;
 import kwh.PublicCookedFood.common.error.AppException;
 import kwh.PublicCookedFood.common.error.CommonErrorCode;
 import kwh.PublicCookedFood.common.error.ErrorCode;
+import kwh.PublicCookedFood.common.error.ErrorMessageResolver;
 import kwh.PublicCookedFood.storage.StorageException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -36,7 +37,7 @@ public class GlobalApiExceptionHandler {
         if (errorCode.status().is5xxServerError()) {
             log.error("Application exception. uri={}, code={}", request.getRequestURI(), errorCode.code(), e);
         }
-        return buildResponse(errorCode, defaultMessage(e.getMessage(), errorCode.message()), request);
+        return buildResponse(errorCode, ErrorMessageResolver.resolve(e.getMessage(), errorCode.message()), request);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -71,7 +72,7 @@ public class GlobalApiExceptionHandler {
     public ResponseEntity<ApiErrorResponse> handleIllegalArgument(IllegalArgumentException e,
                                                                   HttpServletRequest request) {
         return buildResponse(CommonErrorCode.INVALID_REQUEST,
-                defaultMessage(e.getMessage(), CommonErrorCode.INVALID_REQUEST.message()),
+                ErrorMessageResolver.resolve(e.getMessage(), CommonErrorCode.INVALID_REQUEST.message()),
                 request);
     }
 
@@ -87,7 +88,7 @@ public class GlobalApiExceptionHandler {
     public ResponseEntity<ApiErrorResponse> handleStorageException(StorageException e, HttpServletRequest request) {
         log.error("Storage exception. uri={}", request.getRequestURI(), e);
         return buildResponse(CommonErrorCode.STORAGE_ERROR,
-                defaultMessage(e.getMessage(), CommonErrorCode.STORAGE_ERROR.message()),
+                ErrorMessageResolver.resolve(e.getMessage(), CommonErrorCode.STORAGE_ERROR.message()),
                 request);
     }
 
@@ -108,7 +109,7 @@ public class GlobalApiExceptionHandler {
         ErrorCode errorCode = resolveErrorCode(status);
         return buildResponse(status,
                 errorCode.code(),
-                defaultMessage(e.getReason(), errorCode.message()),
+                ErrorMessageResolver.resolve(e.getReason(), errorCode.message()),
                 request);
     }
 
@@ -174,13 +175,6 @@ public class GlobalApiExceptionHandler {
             return error.getField() + " 값이 유효하지 않습니다.";
         }
         return defaultMessage;
-    }
-
-    private String defaultMessage(String candidate, String fallback) {
-        if (candidate == null || candidate.isBlank()) {
-            return fallback;
-        }
-        return candidate;
     }
 
     private boolean isClientAbortException(Throwable throwable) {
