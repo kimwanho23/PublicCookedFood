@@ -96,8 +96,8 @@ class NotificationViewSupportUnitTest {
                 anyList(),
                 eq(pageable)
         )).thenReturn(new PageImpl<>(List.of(notification), pageable, 1));
-        when(notificationCommentTargetPathService.buildCommentTargetPaths(10L, List.of(30L), 1L))
-                .thenReturn(Map.of(30L, CommentTargetPath.of(targetPath)));
+        when(notificationCommentTargetPathService.buildCommentTargetPathsByBoardId(Map.of(10L, List.of(30L)), 1L))
+                .thenReturn(Map.of(10L, Map.of(30L, CommentTargetPath.of(targetPath))));
 
         Page<NotificationResponse> result = notificationViewSupport.loadVisibleNotificationPage(1L, pageable, false);
 

@@ -1,11 +1,9 @@
 package kwh.PublicCookedFood.board.service.comment;
 
-import kwh.PublicCookedFood.board.domain.Comments;
 import kwh.PublicCookedFood.board.service.support.BoardVisibilityCriteria;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-import java.util.Collections;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -22,14 +20,15 @@ public class VisibleRootCommentIndexResolver {
         Objects.requireNonNull(targetRootParentIds, "targetRootParentIds");
         Objects.requireNonNull(visibility, "visibility");
         if (targetRootParentIds.isEmpty()) {
-            return new VisibleRootCommentIndex(Collections.<Long, Integer>emptyMap(), Collections.<Long, Comments>emptyMap());
+            return new VisibleRootCommentIndex(Map.of(), Map.of(), Map.of());
         }
         VisibleRootCommentScanResult scanResult = visibleRootCommentScanner.scan(
                 VisibleRootCommentScanQuery.track(boardId, visibility, targetRootParentIds)
         );
         return new VisibleRootCommentIndex(
                 scanResult.trackedVisibleParentIndexById(),
-                scanResult.trackedVisibleRootCommentsById()
+                scanResult.trackedVisibleRootCommentsById(),
+                scanResult.repliesByParentId()
         );
     }
 }

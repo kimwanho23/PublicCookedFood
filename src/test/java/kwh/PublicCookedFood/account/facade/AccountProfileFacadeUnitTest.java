@@ -15,9 +15,9 @@ import kwh.PublicCookedFood.account.service.AccountService;
 import kwh.PublicCookedFood.board.application.query.BoardCardViewAssembler;
 import kwh.PublicCookedFood.board.domain.Board;
 import kwh.PublicCookedFood.board.domain.Comments;
+import kwh.PublicCookedFood.board.facade.BoardViewer;
 import kwh.PublicCookedFood.board.service.CommentNavigationService;
 import kwh.PublicCookedFood.board.service.comment.CommentTargetPath;
-import kwh.PublicCookedFood.board.service.comment.CommentTargetPathsQuery;
 import kwh.PublicCookedFood.board.service.support.BoardStatsSummary;
 import kwh.PublicCookedFood.board.service.support.BoardStatsSummaryResolver;
 import kwh.PublicCookedFood.common.error.AppException;
@@ -39,7 +39,6 @@ import java.util.Optional;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -225,9 +224,9 @@ class AccountProfileFacadeUnitTest {
         when(accountBlockService.getViewRestrictedAccountIds(1L)).thenReturn(Set.of());
         when(accountProfileAccessPolicy.isProfileViewRestricted(loginAccount, 2L)).thenReturn(false);
         when(accountProfileAccessPolicy.hasBlockedProfileAccount(loginAccount, 2L)).thenReturn(false);
-        when(commentNavigationService.buildCommentTargetPaths(argThat(query ->
-                query.boardId() == 10L && query.commentIds().equals(Set.of(55L)))))
-                .thenReturn(Map.of(55L, CommentTargetPath.of("/boards/10?commentPage=0&commentSize=50#comment-55")));
+        when(commentNavigationService.buildCommentTargetPathsByBoardId(
+                Map.of(10L, Set.of(55L)), BoardViewer.from(loginAccount)))
+                .thenReturn(Map.of(10L, Map.of(55L, CommentTargetPath.of("/boards/10?commentPage=0&commentSize=50#comment-55"))));
 
         AccountProfileFacade.OtherProfileViewData result =
                 facade.loadOtherProfile(2L, "comments", loginAccount, PageRequest.of(0, 10));

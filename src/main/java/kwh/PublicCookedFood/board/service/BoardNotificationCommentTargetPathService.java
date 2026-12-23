@@ -1,7 +1,6 @@
 package kwh.PublicCookedFood.board.service;
 
 import kwh.PublicCookedFood.board.service.comment.CommentTargetPathQuery;
-import kwh.PublicCookedFood.board.service.comment.CommentTargetPathsQuery;
 import kwh.PublicCookedFood.board.service.comment.CommentTargetPath;
 import kwh.PublicCookedFood.board.facade.BoardViewer;
 import kwh.PublicCookedFood.notification.service.NotificationCommentTargetPathService;
@@ -18,9 +17,12 @@ public class BoardNotificationCommentTargetPathService implements NotificationCo
     private final CommentNavigationService commentNavigationService;
 
     @Override
-    public Map<Long, CommentTargetPath> buildCommentTargetPaths(long boardId, Collection<Long> commentIds, long receiverId) {
-        return commentNavigationService.buildCommentTargetPaths(
-                CommentTargetPathsQuery.of(boardId, commentIds, BoardViewer.authenticated(receiverId))
+    public Map<Long, Map<Long, CommentTargetPath>> buildCommentTargetPathsByBoardId(
+            Map<Long, ? extends Collection<Long>> commentIdsByBoardId,
+            long receiverId) {
+        return commentNavigationService.buildCommentTargetPathsByBoardId(
+                commentIdsByBoardId,
+                BoardViewer.authenticated(receiverId)
         );
     }
 

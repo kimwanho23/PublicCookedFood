@@ -10,7 +10,6 @@ import kwh.PublicCookedFood.board.service.support.BoardStatsSummary;
 import kwh.PublicCookedFood.board.service.support.BoardStatsSummaryResolver;
 import kwh.PublicCookedFood.board.service.CommentNavigationService;
 import kwh.PublicCookedFood.board.service.comment.CommentTargetPath;
-import kwh.PublicCookedFood.board.service.comment.CommentTargetPathsQuery;
 import kwh.PublicCookedFood.board.facade.BoardViewer;
 import kwh.PublicCookedFood.storage.ImageLifecycleService;
 import kwh.PublicCookedFood.storage.ImageUrls;
@@ -241,13 +240,9 @@ public class AccountProfileFacade {
             return Map.of();
         }
         Map<Long, CommentTargetPath> targetPathsByCommentId = new LinkedHashMap<>();
-        for (Map.Entry<Long, Set<Long>> entry : commentIdsByBoardId.entrySet()) {
-            targetPathsByCommentId.putAll(
-                    commentNavigationService.buildCommentTargetPaths(
-                            CommentTargetPathsQuery.of(entry.getKey(), entry.getValue(), viewer)
-                    )
-            );
-        }
+        commentNavigationService.buildCommentTargetPathsByBoardId(commentIdsByBoardId, viewer)
+                .values()
+                .forEach(targetPathsByCommentId::putAll);
         return Map.copyOf(targetPathsByCommentId);
     }
 

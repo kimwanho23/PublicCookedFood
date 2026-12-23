@@ -13,11 +13,13 @@ public final class VisibleRootCommentScanResult {
     private final long totalVisibleRootCount;
     private final Map<Long, Integer> trackedVisibleParentIndexById;
     private final Map<Long, Comments> trackedVisibleRootCommentsById;
+    private final Map<Long, List<Comments>> repliesByParentId;
 
     public VisibleRootCommentScanResult(List<Comments> selectedVisibleRootComments,
                                         long totalVisibleRootCount,
                                         Map<Long, Integer> trackedVisibleParentIndexById,
-                                        Map<Long, Comments> trackedVisibleRootCommentsById) {
+                                        Map<Long, Comments> trackedVisibleRootCommentsById,
+                                        Map<Long, List<Comments>> repliesByParentId) {
         if (totalVisibleRootCount < 0L) {
             throw new IllegalArgumentException("totalVisibleRootCount must not be negative");
         }
@@ -31,6 +33,9 @@ public final class VisibleRootCommentScanResult {
         this.trackedVisibleRootCommentsById = trackedVisibleRootCommentsById == null
                 ? Collections.<Long, Comments>emptyMap()
                 : Collections.unmodifiableMap(new LinkedHashMap<Long, Comments>(trackedVisibleRootCommentsById));
+        this.repliesByParentId = repliesByParentId == null
+                ? Collections.<Long, List<Comments>>emptyMap()
+                : Collections.unmodifiableMap(repliesByParentId);
     }
 
     public List<Comments> selectedVisibleRootComments() {
@@ -47,5 +52,12 @@ public final class VisibleRootCommentScanResult {
 
     public Map<Long, Comments> trackedVisibleRootCommentsById() {
         return trackedVisibleRootCommentsById;
+    }
+
+    /**
+     * 선택·추적된 루트 댓글의 답글. 스캔 중 이미 읽은 배치 단위 답글이라 다른 루트의 답글도 포함할 수 있다.
+     */
+    public Map<Long, List<Comments>> repliesByParentId() {
+        return repliesByParentId;
     }
 }

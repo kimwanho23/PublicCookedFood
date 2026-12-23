@@ -52,7 +52,6 @@ class CommentNavigationServiceUnitTest {
     void setUp() {
         commentNavigationService = new CommentNavigationService(
                 accountBlockService,
-                commentReplyLoader,
                 commentVisibilityPolicy,
                 new CommentNavigationTargetResolver(commentsRepository, commentVisibilityPolicy),
                 new VisibleRootCommentIndexResolver(
@@ -75,8 +74,6 @@ class CommentNavigationServiceUnitTest {
                 any(),
                 any()
         )).thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 100), 0));
-        when(commentReplyLoader.loadRepliesByRootParentIds(eq(1L), eq(List.of()), any()))
-                .thenReturn(Map.of());
         when(commentVisibilityPolicy.isBlockedAuthor(reply, Set.of())).thenReturn(false);
         when(commentVisibilityPolicy.isReachable(reply, Map.of())).thenReturn(true);
         when(commentVisibilityPolicy.shouldDisplay(reply, Map.of())).thenReturn(true);
