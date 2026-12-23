@@ -46,7 +46,6 @@ public class BoardCounterService {
         return viewCounterService.getBoardViewCounts(boardIds);
     }
 
-    @Transactional
     public BoardCounters getDetailCounters(long boardId,
                                            BoardViewer viewer,
                                            boolean increaseViews) {
