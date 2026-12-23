@@ -32,7 +32,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Hidden
 public class AdminBoardPageController {
 
-    private static final int FIRST_PAGE_NUMBER = 1;
 
     private final BoardAdminDashboardFacade boardAdminDashboardFacade;
     private final BoardAdminPolicyFacade boardAdminPolicyFacade;

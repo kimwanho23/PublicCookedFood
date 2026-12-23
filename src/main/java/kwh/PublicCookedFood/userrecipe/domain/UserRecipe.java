@@ -36,7 +36,8 @@ import java.util.List;
         @Index(name = "idx_user_recipe_account_regtime", columnList = "account_id, regTime"),
         @Index(name = "idx_user_recipe_state_regtime", columnList = "state, regTime"),
         @Index(name = "idx_user_recipe_state_title", columnList = "state, title"),
-        @Index(name = "idx_user_recipe_state_account_regtime", columnList = "state, account_id, regTime")
+        @Index(name = "idx_user_recipe_state_account_regtime", columnList = "state, account_id, regTime"),
+        @Index(name = "idx_user_recipe_thumbnail_url", columnList = "thumbnail_url")
 })
 public class UserRecipe extends BaseEntity {
 

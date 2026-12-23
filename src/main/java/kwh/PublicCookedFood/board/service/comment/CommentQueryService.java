@@ -31,7 +31,6 @@ public class CommentQueryService {
 
     private final CommentsRepository commentsRepository;
     private final AccountBlockService accountBlockService;
-    private final CommentReplyLoader commentReplyLoader;
     private final CommentTreeAssembler commentTreeAssembler;
     private final VisibleRootCommentScanner visibleRootCommentScanner;
 
@@ -58,8 +57,7 @@ public class CommentQueryService {
 
         VisibleRootCommentScanResult scanResult = scanVisibleRootComments(boardId, visibility, effectivePageable);
         List<Comments> selectedParentComments = scanResult.selectedVisibleRootComments();
-        Map<Long, List<Comments>> pageRepliesByParentId =
-                commentReplyLoader.loadRepliesByRootParentIds(boardId, selectedParentComments, visibility);
+        Map<Long, List<Comments>> pageRepliesByParentId = scanResult.repliesByParentId();
         List<CommentNodeView> content = selectedParentComments.stream()
                 .map(comment -> commentTreeAssembler.toView(comment, pageRepliesByParentId, boardId))
                 .collect(Collectors.toList());

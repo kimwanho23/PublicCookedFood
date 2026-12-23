@@ -10,9 +10,13 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 @Component
 public class BoardThumbnailExtractor {
+
+    // jsoup은 <image>도 img로 바꾸므로 두 태그를 모두 포함하는 접두사로 확인한다.
+    private static final Pattern IMAGE_TAG_PREFIX = Pattern.compile("<im", Pattern.CASE_INSENSITIVE);
 
     public ThumbnailData extract(Iterable<Board> boards) {
         if (boards == null) {
@@ -39,7 +43,7 @@ public class BoardThumbnailExtractor {
     }
 
     private Optional<String> extractFirstImageUrl(String htmlContent) {
-        if (htmlContent == null || htmlContent.trim().isEmpty()) {
+        if (htmlContent == null || !IMAGE_TAG_PREFIX.matcher(htmlContent).find()) {
             return Optional.empty();
         }
         return Jsoup.parse(htmlContent)

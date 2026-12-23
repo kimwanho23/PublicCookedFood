@@ -2,8 +2,8 @@ package kwh.PublicCookedFood.userrecipe.repository;
 
 import kwh.PublicCookedFood.common.persistence.SoftDeleteState;
 import kwh.PublicCookedFood.userrecipe.domain.UserRecipeComment;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -26,24 +26,18 @@ public interface UserRecipeCommentRepository extends JpaRepository<UserRecipeCom
                                                                                      @Param("excludeBlocked") boolean excludeBlocked,
                                                                                      @Param("blockedAccountIds") Collection<Long> blockedAccountIds);
 
-    @Query(
-            value = "SELECT c FROM UserRecipeComment c " +
-                    "JOIN FETCH c.account " +
-                    "WHERE c.recipe.id = :recipeId AND c.parent IS NULL " +
-                    "AND (c.state = :activeState OR c.state = :deletedState) " +
-                    "AND (:excludeBlocked = false OR c.account.id NOT IN :blockedAccountIds) " +
-                    "ORDER BY c.regTime ASC",
-            countQuery = "SELECT COUNT(c) FROM UserRecipeComment c " +
-                    "WHERE c.recipe.id = :recipeId AND c.parent IS NULL " +
-                    "AND (c.state = :activeState OR c.state = :deletedState) " +
-                    "AND (:excludeBlocked = false OR c.account.id NOT IN :blockedAccountIds)"
-    )
-    Page<UserRecipeComment> findParentCommentsPageWithAccountByRecipeIdOrderByRegTimeAsc(@Param("recipeId") Long recipeId,
-                                                                                          @Param("activeState") SoftDeleteState activeState,
-                                                                                          @Param("deletedState") SoftDeleteState deletedState,
-                                                                                          @Param("excludeBlocked") boolean excludeBlocked,
-                                                                                          @Param("blockedAccountIds") Collection<Long> blockedAccountIds,
-                                                                                          Pageable pageable);
+    @Query("SELECT c FROM UserRecipeComment c " +
+            "JOIN FETCH c.account " +
+            "WHERE c.recipe.id = :recipeId AND c.parent IS NULL " +
+            "AND (c.state = :activeState OR c.state = :deletedState) " +
+            "AND (:excludeBlocked = false OR c.account.id NOT IN :blockedAccountIds) " +
+            "ORDER BY c.regTime ASC")
+    Slice<UserRecipeComment> findParentCommentsPageWithAccountByRecipeIdOrderByRegTimeAsc(@Param("recipeId") Long recipeId,
+                                                                                           @Param("activeState") SoftDeleteState activeState,
+                                                                                           @Param("deletedState") SoftDeleteState deletedState,
+                                                                                           @Param("excludeBlocked") boolean excludeBlocked,
+                                                                                           @Param("blockedAccountIds") Collection<Long> blockedAccountIds,
+                                                                                           Pageable pageable);
 
     Long countByRecipeIdAndState(Long recipeId, SoftDeleteState state);
 

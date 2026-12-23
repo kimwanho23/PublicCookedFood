@@ -10,7 +10,6 @@ import kwh.PublicCookedFood.storage.StoredResource;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Locale;
@@ -29,7 +28,9 @@ public class ImageTempUploadService {
     private final StorageService storageService;
     private final ImagesRepository imagesRepository;
 
-    @Transactional
+    /**
+     * 이미지 변환과 파일 저장 동안 DB 커넥션을 잡지 않도록 메타데이터 저장만 리포지토리 트랜잭션으로 실행한다.
+     */
     public String uploadTempImage(ImageUploadCommand command) {
         MultipartFile file = command.file();
         validateImageFile(file);

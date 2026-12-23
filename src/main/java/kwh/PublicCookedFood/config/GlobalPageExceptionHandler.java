@@ -6,6 +6,7 @@ import kwh.PublicCookedFood.board.controller.BoardController;
 import kwh.PublicCookedFood.board.controller.BoardDetailController;
 import kwh.PublicCookedFood.common.error.AppException;
 import kwh.PublicCookedFood.common.error.CommonErrorCode;
+import kwh.PublicCookedFood.common.error.ErrorCode;
 import kwh.PublicCookedFood.common.error.ErrorMessageResolver;
 import kwh.PublicCookedFood.food.controller.MainController;
 import kwh.PublicCookedFood.food.controller.RecipeController;
@@ -38,9 +39,8 @@ public class GlobalPageExceptionHandler {
                                       HttpServletRequest request,
                                       RedirectAttributes redirectAttributes) {
         log.warn("페이지 리소스 조회 실패. uri={}, message={}", request.getRequestURI(), e.getMessage());
-        redirectAttributes.addFlashAttribute("globalErrorCode", CommonErrorCode.RESOURCE_NOT_FOUND.code());
-        redirectAttributes.addFlashAttribute("globalErrorMessage", CommonErrorCode.RESOURCE_NOT_FOUND.message());
-        return "redirect:" + resolveRedirectPath(request.getRequestURI());
+        return redirectWithError(request, redirectAttributes,
+                CommonErrorCode.RESOURCE_NOT_FOUND, CommonErrorCode.RESOURCE_NOT_FOUND.message());
     }
 
     @ExceptionHandler(AppException.class)
@@ -53,12 +53,8 @@ public class GlobalPageExceptionHandler {
             log.warn("페이지 요청 애플리케이션 예외. uri={}, code={}, message={}",
                     request.getRequestURI(), e.getErrorCode().code(), e.getMessage());
         }
-        redirectAttributes.addFlashAttribute("globalErrorCode", e.getErrorCode().code());
-        redirectAttributes.addFlashAttribute(
-                "globalErrorMessage",
-                ErrorMessageResolver.resolve(e.getMessage(), e.getErrorCode().message())
-        );
-        return "redirect:" + resolveRedirectPath(request.getRequestURI());
+        return redirectWithError(request, redirectAttributes, e.getErrorCode(),
+                ErrorMessageResolver.resolve(e.getMessage(), e.getErrorCode().message()));
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
@@ -66,10 +62,8 @@ public class GlobalPageExceptionHandler {
                                      HttpServletRequest request,
                                      RedirectAttributes redirectAttributes) {
         log.warn("페이지 요청 처리 실패. uri={}, message={}", request.getRequestURI(), e.getMessage());
-        String message = ErrorMessageResolver.resolve(e.getMessage(), "요청을 처리할 수 없습니다.");
-        redirectAttributes.addFlashAttribute("globalErrorCode", CommonErrorCode.INVALID_REQUEST.code());
-        redirectAttributes.addFlashAttribute("globalErrorMessage", message);
-        return "redirect:" + resolveRedirectPath(request.getRequestURI());
+        return redirectWithError(request, redirectAttributes, CommonErrorCode.INVALID_REQUEST,
+                ErrorMessageResolver.resolve(e.getMessage(), "요청을 처리할 수 없습니다."));
     }
 
     @ExceptionHandler(StorageException.class)
@@ -77,11 +71,16 @@ public class GlobalPageExceptionHandler {
                                          HttpServletRequest request,
                                          RedirectAttributes redirectAttributes) {
         log.error("페이지 저장소 처리 실패. uri={}", request.getRequestURI(), e);
-        redirectAttributes.addFlashAttribute("globalErrorCode", CommonErrorCode.STORAGE_ERROR.code());
-        redirectAttributes.addFlashAttribute(
-                "globalErrorMessage",
-                ErrorMessageResolver.resolve(e.getMessage(), CommonErrorCode.STORAGE_ERROR.message())
-        );
+        return redirectWithError(request, redirectAttributes, CommonErrorCode.STORAGE_ERROR,
+                ErrorMessageResolver.resolve(e.getMessage(), CommonErrorCode.STORAGE_ERROR.message()));
+    }
+
+    private String redirectWithError(HttpServletRequest request,
+                                     RedirectAttributes redirectAttributes,
+                                     ErrorCode errorCode,
+                                     String message) {
+        redirectAttributes.addFlashAttribute("globalErrorCode", errorCode.code());
+        redirectAttributes.addFlashAttribute("globalErrorMessage", message);
         return "redirect:" + resolveRedirectPath(request.getRequestURI());
     }
 

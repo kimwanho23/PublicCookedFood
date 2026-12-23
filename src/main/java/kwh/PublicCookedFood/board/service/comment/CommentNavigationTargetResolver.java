@@ -5,6 +5,7 @@ import kwh.PublicCookedFood.board.repository.CommentsRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
@@ -19,14 +20,19 @@ public class CommentNavigationTargetResolver {
     private final CommentsRepository commentsRepository;
     private final CommentVisibilityPolicy commentVisibilityPolicy;
 
+    public Map<Long, Comments> loadTargetComments(Collection<Long> commentIds) {
+        return commentsRepository.findWithBoardAndParentByIdIn(commentIds).stream()
+                .filter(Objects::nonNull)
+                .collect(Collectors.toMap(Comments::getId, comment -> comment, (left, right) -> left, LinkedHashMap::new));
+    }
+
     public CommentNavigationTargets resolve(CommentTargetPathsQuery query,
+                                            Map<Long, Comments> targetCommentsById,
                                             Set<Long> blockedAccountIds) {
         Objects.requireNonNull(query, "query");
         Objects.requireNonNull(blockedAccountIds, "blockedAccountIds");
 
-        Map<Long, Comments> targetCommentsById = commentsRepository.findWithBoardAndParentByIdIn(query.commentIds()).stream()
-                .filter(Objects::nonNull)
-                .collect(Collectors.toMap(Comments::getId, comment -> comment, (left, right) -> left, LinkedHashMap::new));
+        Objects.requireNonNull(targetCommentsById, "targetCommentsById");
 
         Map<Long, Long> rootParentIdByCommentId = new LinkedHashMap<>();
         Set<Long> targetRootParentIds = new LinkedHashSet<>();

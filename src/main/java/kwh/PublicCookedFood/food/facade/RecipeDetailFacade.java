@@ -45,9 +45,9 @@ public class RecipeDetailFacade {
 
         boolean isLoggedIn = account != null;
         boolean isBookmarked = isLoggedIn && bookmarkService.isBookmarked(account, recipeInfo);
-        RecipeReviewSummaryResponse reviewSummary = recipeReviewService.getSummary(recipeId);
-        List<RecipeReviewResponse> reviews = recipeReviewService.getRecentReviews(recipeId);
-        RecipeReviewResponse myReview = isLoggedIn ? recipeReviewService.getMyReview(recipeId, account.getId()) : null;
+        RecipeReviewSummaryResponse reviewSummary = recipeReviewService.getSummary(recipeInfo);
+        List<RecipeReviewResponse> reviews = recipeReviewService.getRecentReviews(recipeInfo);
+        RecipeReviewResponse myReview = isLoggedIn ? recipeReviewService.getMyReview(recipeInfo, account.getId()) : null;
 
         return new RecipeDetailViewData(
                 isBookmarked,

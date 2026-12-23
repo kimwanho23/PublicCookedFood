@@ -85,7 +85,6 @@ public class BoardRepositoryImpl implements BoardRepositoryCustom {
                 safeQuery.section(),
                 BoardPageQuery.AuthorFilter.any(),
                 BoardPageQuery.VisibilityFilter.visibleToAll(),
-                BoardPageQuery.FeaturedThreshold.none(),
                 safeQuery.pageable()
         ));
 

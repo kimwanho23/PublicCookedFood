@@ -5,7 +5,6 @@ import kwh.PublicCookedFood.metrics.view.RecipeStats;
 import kwh.PublicCookedFood.metrics.view.RecipeStatsRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -16,7 +15,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -78,13 +76,7 @@ class RecipeStatsScoreSchedulerUnitTest {
 
         scheduler.recalculateRecipeScores();
 
-        ArgumentCaptor<List<RecipeStats>> captor = ArgumentCaptor.forClass(List.class);
-        verify(recipeStatsRepository).saveAll(captor.capture());
-        List<RecipeStats> saved = captor.getValue();
-        assertThat(saved).hasSize(2);
-        assertThat(saved.get(0).getRecipeId()).isEqualTo(1L);
-        assertThat(saved.get(0).getScore()).isEqualByComparingTo("3.500000");
-        assertThat(saved.get(1).getRecipeId()).isEqualTo(2L);
-        assertThat(saved.get(1).getScore()).isEqualByComparingTo("1.700000");
+        verify(recipeStatsRepository).updateScore(1L, new BigDecimal("3.5"));
+        verify(recipeStatsRepository).updateScore(2L, new BigDecimal("1.7"));
     }
 }

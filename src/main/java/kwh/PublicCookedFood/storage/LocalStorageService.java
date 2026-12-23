@@ -21,6 +21,7 @@ import java.io.InputStream;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.Iterator;
 import java.util.Locale;
 import java.util.Set;
@@ -261,7 +262,9 @@ public class LocalStorageService implements StorageService {
             Files.createDirectories(originalDir);
             String originalSavedFilename = buildOriginalSavedFilename(savedFilename, originalExtension);
             Path originalTargetPath = originalDir.resolve(originalSavedFilename).normalize();
-            Files.write(originalTargetPath, file.getBytes());
+            try (InputStream inputStream = file.getInputStream()) {
+                Files.copy(inputStream, originalTargetPath, StandardCopyOption.REPLACE_EXISTING);
+            }
         } catch (IOException e) {
             log.warn("원본 이미지 사본 저장에 실패했습니다. filename={}", savedFilename, e);
         }

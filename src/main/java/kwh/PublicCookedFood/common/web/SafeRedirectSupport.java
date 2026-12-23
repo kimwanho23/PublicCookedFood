@@ -79,7 +79,7 @@ public final class SafeRedirectSupport {
         return safePath.toString();
     }
 
-    private static boolean isSameOrigin(URI source, URI target) {
+    public static boolean isSameOrigin(URI source, URI target) {
         if (source == null || target == null) {
             return false;
         }

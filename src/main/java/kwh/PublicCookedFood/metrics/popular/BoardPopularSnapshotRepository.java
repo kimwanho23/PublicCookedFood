@@ -19,12 +19,6 @@ public interface BoardPopularSnapshotRepository extends JpaRepository<BoardPopul
     void deleteBySlot(@Param("rankingType") String rankingType,
                       @Param("sectionKey") String sectionKey);
 
-    @Query("SELECT COUNT(s) FROM BoardPopularSnapshot s " +
-            "WHERE s.rankingType = :rankingType AND s.sectionKey = :sectionKey AND s.expiresAt > :now")
-    long countActiveBySlot(@Param("rankingType") String rankingType,
-                           @Param("sectionKey") String sectionKey,
-                           @Param("now") LocalDateTime now);
-
     @Query("SELECT COUNT(s) FROM BoardPopularSnapshot s, Board b, BoardFeatured f " +
             "WHERE s.rankingType = :rankingType " +
             "AND s.sectionKey = :sectionKey " +

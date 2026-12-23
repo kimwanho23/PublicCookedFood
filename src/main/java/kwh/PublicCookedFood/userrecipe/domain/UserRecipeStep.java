@@ -21,7 +21,8 @@ import org.hibernate.annotations.OnDeleteAction;
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "user_recipe_step", indexes = {
-        @Index(name = "idx_user_recipe_step_recipe_step_no", columnList = "recipe_id, step_no")
+        @Index(name = "idx_user_recipe_step_recipe_step_no", columnList = "recipe_id, step_no"),
+        @Index(name = "idx_user_recipe_step_image_url", columnList = "image_url")
 })
 public class UserRecipeStep {
 

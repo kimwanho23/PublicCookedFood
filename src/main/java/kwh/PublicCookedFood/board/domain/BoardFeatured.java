@@ -49,7 +49,10 @@ public class BoardFeatured extends BaseTimeEntity {
     @Column(length = MAX_REASON_LENGTH)
     private String reason;
 
-    @Builder
+    /**
+     * 값 검증은 팩토리 메서드에서 끝낸다. 생성자가 예외를 던지면 SpotBugs(CT_CONSTRUCTOR_THROW)가 빌드를 막는다.
+     */
+    @Builder(access = AccessLevel.PRIVATE)
     private BoardFeatured(Long boardId,
                           BoardFeaturedStatus status,
                           BoardFeaturedSource source,
@@ -58,34 +61,34 @@ public class BoardFeatured extends BaseTimeEntity {
                           Integer selectedLikeThreshold,
                           Long selectedByAccountId,
                           String reason) {
-        this.boardId = requireBoardId(boardId);
+        this.boardId = boardId;
         this.status = status == null ? BoardFeaturedStatus.ACTIVE : status;
         this.source = source == null ? BoardFeaturedSource.AUTO_THRESHOLD : source;
         this.featuredAt = featuredAt == null ? LocalDateTime.now() : featuredAt;
         this.unfeaturedAt = unfeaturedAt;
-        this.selectedLikeThreshold = normalizeThreshold(selectedLikeThreshold);
-        this.selectedByAccountId = normalizeActorId(selectedByAccountId);
-        this.reason = normalizeReason(reason);
+        this.selectedLikeThreshold = selectedLikeThreshold;
+        this.selectedByAccountId = selectedByAccountId;
+        this.reason = reason;
     }
 
     public static BoardFeatured autoPromote(Long boardId, int threshold) {
         return BoardFeatured.builder()
-                .boardId(boardId)
+                .boardId(requireBoardId(boardId))
                 .status(BoardFeaturedStatus.ACTIVE)
                 .source(BoardFeaturedSource.AUTO_THRESHOLD)
                 .featuredAt(LocalDateTime.now())
-                .selectedLikeThreshold(threshold)
+                .selectedLikeThreshold(normalizeThreshold(threshold))
                 .build();
     }
 
     public static BoardFeatured manualFeature(Long boardId, Long actorAccountId, String reason) {
         return BoardFeatured.builder()
-                .boardId(boardId)
+                .boardId(requireBoardId(boardId))
                 .status(BoardFeaturedStatus.ACTIVE)
                 .source(BoardFeaturedSource.MANUAL)
                 .featuredAt(LocalDateTime.now())
-                .selectedByAccountId(actorAccountId)
-                .reason(reason)
+                .selectedByAccountId(normalizeActorId(actorAccountId))
+                .reason(normalizeReason(reason))
                 .build();
     }
 

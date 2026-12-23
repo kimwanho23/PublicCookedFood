@@ -18,7 +18,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 import java.util.Map;
@@ -96,8 +95,8 @@ class NotificationViewSupportUnitTest {
                 anyList(),
                 eq(pageable)
         )).thenReturn(new PageImpl<>(List.of(notification), pageable, 1));
-        when(notificationCommentTargetPathService.buildCommentTargetPaths(10L, List.of(30L), 1L))
-                .thenReturn(Map.of(30L, CommentTargetPath.of(targetPath)));
+        when(notificationCommentTargetPathService.buildCommentTargetPathsByBoardId(Map.of(10L, List.of(30L)), 1L))
+                .thenReturn(Map.of(10L, Map.of(30L, CommentTargetPath.of(targetPath))));
 
         Page<NotificationResponse> result = notificationViewSupport.loadVisibleNotificationPage(1L, pageable, false);
 

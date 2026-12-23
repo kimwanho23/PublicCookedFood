@@ -4,6 +4,7 @@ import kwh.PublicCookedFood.board.application.query.BoardCardViewAssembler;
 import kwh.PublicCookedFood.board.application.query.view.BoardCardView;
 import kwh.PublicCookedFood.board.application.query.view.BoardListPageView;
 import kwh.PublicCookedFood.board.domain.Board;
+import kwh.PublicCookedFood.board.domain.BoardPolicy;
 import kwh.PublicCookedFood.board.domain.BoardThumbnailDisplayMode;
 import kwh.PublicCookedFood.common.persistence.SoftDeleteState;
 import kwh.PublicCookedFood.board.dto.request.BoardSearchQuery;
@@ -32,7 +33,6 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -107,9 +107,11 @@ class BoardListQueryFacadeUnitTest {
         when(boardStatsSummaryResolver.resolve(boardPage.getContent()))
                 .thenReturn(Map.of(10L, new BoardStatsSummary(123L, 1L, 0L)));
         when(boardFeaturedQueryService.resolveActiveBoardIds(boardPage.getContent())).thenReturn(java.util.Set.of());
-        when(boardPolicyQueryService.getThumbnailDisplayMode()).thenReturn(BoardThumbnailDisplayMode.NONE);
         when(boardSectionQueryService.getActiveSections()).thenReturn(List.of());
-        when(boardPolicyQueryService.getFeaturedLikeThreshold()).thenReturn(3);
+        when(boardPolicyQueryService.getPolicy()).thenReturn(BoardPolicy.builder()
+                .featuredLikeThreshold(3)
+                .thumbnailDisplayMode(BoardThumbnailDisplayMode.NONE)
+                .build());
 
         BoardListPageView result = boardListQueryFacade.loadBoardList(
                 pageable,
@@ -159,9 +161,11 @@ class BoardListQueryFacadeUnitTest {
         when(boardStatsSummaryResolver.resolve(boardPage.getContent()))
                 .thenReturn(Map.of(11L, new BoardStatsSummary(50L, 0L, 0L)));
         when(boardFeaturedQueryService.resolveActiveBoardIds(boardPage.getContent())).thenReturn(java.util.Set.of());
-        when(boardPolicyQueryService.getThumbnailDisplayMode()).thenReturn(BoardThumbnailDisplayMode.NONE);
         when(boardSectionQueryService.getActiveSections()).thenReturn(List.of());
-        when(boardPolicyQueryService.getFeaturedLikeThreshold()).thenReturn(3);
+        when(boardPolicyQueryService.getPolicy()).thenReturn(BoardPolicy.builder()
+                .featuredLikeThreshold(3)
+                .thumbnailDisplayMode(BoardThumbnailDisplayMode.NONE)
+                .build());
 
         BoardListPageView result = boardListQueryFacade.loadBoardList(
                 pageable,

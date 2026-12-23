@@ -4,8 +4,8 @@ import kwh.PublicCookedFood.board.domain.Comments;
 import kwh.PublicCookedFood.board.repository.CommentsRepository;
 import kwh.PublicCookedFood.common.persistence.SoftDeleteState;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -32,13 +32,14 @@ public class VisibleRootCommentScanner {
         List<Comments> selectedVisibleRootComments = new ArrayList<>();
         Map<Long, Integer> trackedVisibleParentIndexById = new LinkedHashMap<>();
         Map<Long, Comments> trackedVisibleRootCommentsById = new LinkedHashMap<>();
+        Map<Long, List<Comments>> collectedRepliesByParentId = new LinkedHashMap<>();
         Set<Long> unresolvedTrackedRootParentIds = new LinkedHashSet<>(query.trackedRootParentIds());
 
         long visibleRootCount = 0L;
         int batchPage = 0;
 
         while (true) {
-            Page<Comments> parentBatch = commentsRepository.findParentCommentsPageWithAccountByBoardIdOrderByRegTimeAsc(
+            Slice<Comments> parentBatch = commentsRepository.findParentCommentsPageWithAccountByBoardIdOrderByRegTimeAsc(
                     query.boardId(),
                     SoftDeleteState.ACTIVE,
                     SoftDeleteState.DELETED,
@@ -53,12 +54,14 @@ public class VisibleRootCommentScanner {
             List<Comments> batchParents = parentBatch.getContent();
             Map<Long, List<Comments>> batchRepliesByParentId =
                     commentReplyLoader.loadRepliesByRootParentIds(query.boardId(), batchParents, query.visibility());
+            boolean batchContainsRequestedRoot = false;
             for (Comments parentComment : batchParents) {
                 if (!commentVisibilityPolicy.shouldDisplay(parentComment, batchRepliesByParentId)) {
                     continue;
                 }
                 if (query.selection().includes(visibleRootCount)) {
                     selectedVisibleRootComments.add(parentComment);
+                    batchContainsRequestedRoot = true;
                 }
 
                 Long parentId = parentComment.getId();
@@ -66,8 +69,12 @@ public class VisibleRootCommentScanner {
                     trackedVisibleParentIndexById.put(parentId, Math.toIntExact(visibleRootCount));
                     trackedVisibleRootCommentsById.put(parentId, parentComment);
                     unresolvedTrackedRootParentIds.remove(parentId);
+                    batchContainsRequestedRoot = true;
                 }
                 visibleRootCount++;
+            }
+            if (batchContainsRequestedRoot) {
+                collectedRepliesByParentId.putAll(batchRepliesByParentId);
             }
 
             if (parentBatch.isLast()) {
@@ -83,7 +90,8 @@ public class VisibleRootCommentScanner {
                 selectedVisibleRootComments,
                 visibleRootCount,
                 trackedVisibleParentIndexById,
-                trackedVisibleRootCommentsById
+                trackedVisibleRootCommentsById,
+                collectedRepliesByParentId
         );
     }
 

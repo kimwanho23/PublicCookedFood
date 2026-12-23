@@ -4,6 +4,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import kwh.PublicCookedFood.account.dto.CustomAccountDetails;
+import kwh.PublicCookedFood.common.web.SafeRedirectSupport;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.DefaultRedirectStrategy;
@@ -99,7 +100,7 @@ public class CustomAuthenticationSuccessHandler extends SimpleUrlAuthenticationS
         try {
             URI uri = new URI(rawUri);
             URI currentRequestUri = URI.create(request.getRequestURL().toString());
-            if (uri.isAbsolute() && !isSameOrigin(currentRequestUri, uri)) {
+            if (uri.isAbsolute() && !SafeRedirectSupport.isSameOrigin(currentRequestUri, uri)) {
                 return null;
             }
 
@@ -119,31 +120,5 @@ public class CustomAuthenticationSuccessHandler extends SimpleUrlAuthenticationS
         } catch (URISyntaxException e) {
             return null;
         }
-    }
-
-    private boolean isSameOrigin(URI source, URI target) {
-        if (source == null || target == null) {
-            return false;
-        }
-        if (source.getHost() == null || target.getHost() == null) {
-            return false;
-        }
-
-        boolean sameScheme = source.getScheme() != null
-                && source.getScheme().equalsIgnoreCase(target.getScheme());
-        boolean sameHost = source.getHost().equalsIgnoreCase(target.getHost());
-        boolean samePort = resolvePort(source) == resolvePort(target);
-
-        return sameScheme && sameHost && samePort;
-    }
-
-    private int resolvePort(URI uri) {
-        if (uri.getPort() != -1) {
-            return uri.getPort();
-        }
-        if ("https".equalsIgnoreCase(uri.getScheme())) {
-            return 443;
-        }
-        return 80;
     }
 }

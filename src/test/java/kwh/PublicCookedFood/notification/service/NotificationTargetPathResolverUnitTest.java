@@ -56,8 +56,8 @@ class NotificationTargetPathResolverUnitTest {
         Board board = board(10L, actor, false);
         Notification first = Notification.commentReply(receiver, actor, board, comment(30L, actor, board), "preview");
         Notification second = Notification.commentMention(receiver, actor, board, comment(31L, actor, board), "preview");
-        when(notificationCommentTargetPathService.buildCommentTargetPaths(10L, List.of(30L, 31L), 1L))
-                .thenReturn(Map.of(30L, CommentTargetPath.of("/boards/10#comment-30")));
+        when(notificationCommentTargetPathService.buildCommentTargetPathsByBoardId(Map.of(10L, List.of(30L, 31L)), 1L))
+                .thenReturn(Map.of(10L, Map.of(30L, CommentTargetPath.of("/boards/10#comment-30"))));
 
         CommentTargetPathIndex targetPaths =
                 notificationTargetPathResolver.precomputePaths(List.of(first, second), 1L);

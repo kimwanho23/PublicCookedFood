@@ -6,7 +6,6 @@ import lombok.Getter;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -51,10 +50,6 @@ public final class BoardListPageView {
         this.featuredLikeThreshold = featuredLikeThreshold;
         this.boardPageTitle = boardPageTitle;
         this.queryNotice = queryNotice == null ? BoardListQueryNotice.none() : queryNotice;
-    }
-
-    public boolean hasQueryNotice() {
-        return queryNotice.present();
     }
 
     public java.util.Optional<String> maybeQueryErrorMsg() {

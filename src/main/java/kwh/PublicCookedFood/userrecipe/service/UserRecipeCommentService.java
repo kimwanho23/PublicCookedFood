@@ -16,6 +16,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -145,11 +146,12 @@ public class UserRecipeCommentService {
         long pageStartIndex = effectivePageable.getOffset();
         long pageEndExclusive = pageStartIndex + effectivePageable.getPageSize();
         List<UserRecipeComment> selectedParentComments = new ArrayList<>();
+        Map<Long, List<UserRecipeComment>> pageRepliesByParentId = new LinkedHashMap<>();
         int visibleParentCount = 0;
         int batchPage = 0;
 
         while (true) {
-            Page<UserRecipeComment> parentBatch = userRecipeCommentRepository.findParentCommentsPageWithAccountByRecipeIdOrderByRegTimeAsc(
+            Slice<UserRecipeComment> parentBatch = userRecipeCommentRepository.findParentCommentsPageWithAccountByRecipeIdOrderByRegTimeAsc(
                     recipeId,
                     SoftDeleteState.ACTIVE,
                     SoftDeleteState.DELETED,
@@ -163,14 +165,19 @@ public class UserRecipeCommentService {
 
             List<UserRecipeComment> batchParents = parentBatch.getContent();
             Map<Long, List<UserRecipeComment>> batchRepliesByParentId = loadRepliesByRootParentIds(recipeId, batchParents, blockedAccountFilter);
+            boolean batchContainsSelectedParent = false;
             for (UserRecipeComment parentComment : batchParents) {
                 if (!shouldDisplayComment(parentComment, batchRepliesByParentId)) {
                     continue;
                 }
                 if (visibleParentCount >= pageStartIndex && visibleParentCount < pageEndExclusive) {
                     selectedParentComments.add(parentComment);
+                    batchContainsSelectedParent = true;
                 }
                 visibleParentCount++;
+            }
+            if (batchContainsSelectedParent) {
+                pageRepliesByParentId.putAll(batchRepliesByParentId);
             }
 
             if (parentBatch.isLast()) {
@@ -179,7 +186,6 @@ public class UserRecipeCommentService {
             batchPage++;
         }
 
-        Map<Long, List<UserRecipeComment>> pageRepliesByParentId = loadRepliesByRootParentIds(recipeId, selectedParentComments, blockedAccountFilter);
         List<UserRecipeCommentResponse> content = selectedParentComments.stream()
                 .map(comment -> convertToDto(comment, pageRepliesByParentId, recipeId))
                 .toList();

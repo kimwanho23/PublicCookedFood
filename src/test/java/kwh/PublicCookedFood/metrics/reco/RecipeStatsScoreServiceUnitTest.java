@@ -16,6 +16,8 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -53,9 +55,9 @@ class RecipeStatsScoreServiceUnitTest {
 
         recipeStatsScoreService.recalculateScore(5L);
 
-        ArgumentCaptor<RecipeStats> captor = ArgumentCaptor.forClass(RecipeStats.class);
-        verify(recipeStatsRepository).save(captor.capture());
-        assertThat(captor.getValue().getScore()).isEqualByComparingTo("3.688879");
+        ArgumentCaptor<BigDecimal> captor = ArgumentCaptor.forClass(BigDecimal.class);
+        verify(recipeStatsRepository).updateScore(eq(5L), captor.capture());
+        assertThat(captor.getValue()).isEqualByComparingTo("3.688879");
     }
 
     @Test
@@ -64,6 +66,6 @@ class RecipeStatsScoreServiceUnitTest {
 
         recipeStatsScoreService.recalculateScore(6L);
 
-        verify(recipeStatsRepository, never()).save(org.mockito.ArgumentMatchers.any(RecipeStats.class));
+        verify(recipeStatsRepository, never()).updateScore(any(), any());
     }
 }

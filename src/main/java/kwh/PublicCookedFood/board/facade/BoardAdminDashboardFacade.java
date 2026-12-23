@@ -151,7 +151,7 @@ public class BoardAdminDashboardFacade {
     }
 
     private Map<Long, Board> loadBoards(List<BoardAdminParsedActivity> parsedActivities) {
-        List<Long> boardIds = collectDistinctBoardIds(parsedActivities);
+        List<Long> boardIds = collectDistinctIds(parsedActivities, BoardAdminActivityDetail::boardId);
 
         if (boardIds.isEmpty()) {
             return Collections.emptyMap();
@@ -162,7 +162,7 @@ public class BoardAdminDashboardFacade {
     }
 
     private Map<Long, Comments> loadComments(List<BoardAdminParsedActivity> parsedActivities) {
-        List<Long> commentIds = collectDistinctCommentIds(parsedActivities);
+        List<Long> commentIds = collectDistinctIds(parsedActivities, BoardAdminActivityDetail::commentId);
 
         if (commentIds.isEmpty()) {
             return Collections.emptyMap();
@@ -173,7 +173,7 @@ public class BoardAdminDashboardFacade {
     }
 
     private Map<Long, BoardReport> loadReports(List<BoardAdminParsedActivity> parsedActivities) {
-        List<Long> reportIds = collectDistinctReportIds(parsedActivities);
+        List<Long> reportIds = collectDistinctIds(parsedActivities, BoardAdminActivityDetail::reportId);
 
         if (reportIds.isEmpty()) {
             return Collections.emptyMap();
@@ -184,7 +184,7 @@ public class BoardAdminDashboardFacade {
     }
 
     private Map<Long, Recipe_INFO> loadRecipes(List<BoardAdminParsedActivity> parsedActivities) {
-        List<Long> recipeIds = collectDistinctRecipeIds(parsedActivities);
+        List<Long> recipeIds = collectDistinctIds(parsedActivities, BoardAdminActivityDetail::recipeId);
 
         if (recipeIds.isEmpty()) {
             return Collections.emptyMap();
@@ -195,7 +195,7 @@ public class BoardAdminDashboardFacade {
     }
 
     private Map<Long, Account> loadAccounts(List<BoardAdminParsedActivity> parsedActivities) {
-        List<Long> accountIds = collectDistinctTargetAccountIds(parsedActivities);
+        List<Long> accountIds = collectDistinctIds(parsedActivities, BoardAdminActivityDetail::targetAccountId);
 
         if (accountIds.isEmpty()) {
             return Collections.emptyMap();
@@ -205,59 +205,14 @@ public class BoardAdminDashboardFacade {
                 .collect(Collectors.toMap(Account::getId, Function.identity(), (left, right) -> left, LinkedHashMap::new));
     }
 
-    private List<Long> collectDistinctBoardIds(List<BoardAdminParsedActivity> parsedActivities) {
-        Map<Long, Boolean> uniqueIds = new LinkedHashMap<Long, Boolean>();
-        for (BoardAdminParsedActivity parsedActivity : parsedActivities) {
-            Optional<Long> boardId = parsedActivity.detail().boardId();
-            if (boardId.isPresent()) {
-                uniqueIds.put(boardId.get(), Boolean.TRUE);
-            }
-        }
-        return new ArrayList<Long>(uniqueIds.keySet());
-    }
-
-    private List<Long> collectDistinctCommentIds(List<BoardAdminParsedActivity> parsedActivities) {
-        Map<Long, Boolean> uniqueIds = new LinkedHashMap<Long, Boolean>();
-        for (BoardAdminParsedActivity parsedActivity : parsedActivities) {
-            Optional<Long> commentId = parsedActivity.detail().commentId();
-            if (commentId.isPresent()) {
-                uniqueIds.put(commentId.get(), Boolean.TRUE);
-            }
-        }
-        return new ArrayList<Long>(uniqueIds.keySet());
-    }
-
-    private List<Long> collectDistinctReportIds(List<BoardAdminParsedActivity> parsedActivities) {
-        Map<Long, Boolean> uniqueIds = new LinkedHashMap<Long, Boolean>();
-        for (BoardAdminParsedActivity parsedActivity : parsedActivities) {
-            Optional<Long> reportId = parsedActivity.detail().reportId();
-            if (reportId.isPresent()) {
-                uniqueIds.put(reportId.get(), Boolean.TRUE);
-            }
-        }
-        return new ArrayList<Long>(uniqueIds.keySet());
-    }
-
-    private List<Long> collectDistinctRecipeIds(List<BoardAdminParsedActivity> parsedActivities) {
-        Map<Long, Boolean> uniqueIds = new LinkedHashMap<Long, Boolean>();
-        for (BoardAdminParsedActivity parsedActivity : parsedActivities) {
-            Optional<Long> recipeId = parsedActivity.detail().recipeId();
-            if (recipeId.isPresent()) {
-                uniqueIds.put(recipeId.get(), Boolean.TRUE);
-            }
-        }
-        return new ArrayList<Long>(uniqueIds.keySet());
-    }
-
-    private List<Long> collectDistinctTargetAccountIds(List<BoardAdminParsedActivity> parsedActivities) {
-        Map<Long, Boolean> uniqueIds = new LinkedHashMap<Long, Boolean>();
-        for (BoardAdminParsedActivity parsedActivity : parsedActivities) {
-            Optional<Long> accountId = parsedActivity.detail().targetAccountId();
-            if (accountId.isPresent()) {
-                uniqueIds.put(accountId.get(), Boolean.TRUE);
-            }
-        }
-        return new ArrayList<Long>(uniqueIds.keySet());
+    private List<Long> collectDistinctIds(List<BoardAdminParsedActivity> parsedActivities,
+                                          Function<BoardAdminActivityDetail, Optional<Long>> idExtractor) {
+        return parsedActivities.stream()
+                .map(BoardAdminParsedActivity::detail)
+                .map(idExtractor)
+                .flatMap(Optional::stream)
+                .distinct()
+                .toList();
     }
 
     private Optional<String> resolveBoardTitle(BoardAdminActivityDetail detail, Map<Long, Board> boardsById) {

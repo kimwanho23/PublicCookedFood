@@ -14,6 +14,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.util.matcher.OrRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -30,6 +32,20 @@ public class SaveRequestFilter extends OncePerRequestFilter {
     private static final String LOGIN_PAGE_URI = "/u/login";
     private static final String SIGNUP_PAGE_URI = "/u/signup";
     private static final String ACCOUNT_RECOVER_URI_PATTERN = "/u/account/**";
+
+    private static final RequestMatcher NOTIFICATION_STREAM_MATCHER = new AntPathRequestMatcher(NOTIFICATION_STREAM_URI);
+    private static final RequestMatcher GUEST_ONLY_PAGE_MATCHER = new OrRequestMatcher(
+            new AntPathRequestMatcher(LOGIN_PAGE_URI),
+            new AntPathRequestMatcher(SIGNUP_PAGE_URI),
+            new AntPathRequestMatcher(ACCOUNT_RECOVER_URI_PATTERN)
+    );
+    private static final RequestMatcher STATIC_RESOURCE_MATCHER = new OrRequestMatcher(
+            new AntPathRequestMatcher("/css/**"),
+            new AntPathRequestMatcher("/js/**"),
+            new AntPathRequestMatcher("/img/**"),
+            new AntPathRequestMatcher("/images/**"),
+            new AntPathRequestMatcher("/files/**")
+    );
 
     private final AccountService accountService;
 
@@ -48,9 +64,7 @@ public class SaveRequestFilter extends OncePerRequestFilter {
         }
 
         if (isAuthenticated(authentication)) {
-            if (new AntPathRequestMatcher(LOGIN_PAGE_URI).matches(request)
-                    || new AntPathRequestMatcher(SIGNUP_PAGE_URI).matches(request)
-                    || new AntPathRequestMatcher(ACCOUNT_RECOVER_URI_PATTERN).matches(request)) {
+            if (GUEST_ONLY_PAGE_MATCHER.matches(request)) {
                 response.sendRedirect(HOME_PAGE_URI);
                 return;
             }
@@ -64,18 +78,22 @@ public class SaveRequestFilter extends OncePerRequestFilter {
                 && !(authentication instanceof AnonymousAuthenticationToken);
     }
 
+    /**
+     * 정적 파일은 로그인 여부와 관계없이 공개되므로 요청마다 계정을 조회하지 않는다.
+     * 만료된 세션은 다음 페이지 요청에서 정리한다.
+     */
     private boolean shouldResolveCurrentAccount(HttpServletRequest request) {
         if (request == null) {
             return true;
         }
-        return !isNotificationStreamRequest(request);
+        return !isNotificationStreamRequest(request) && !STATIC_RESOURCE_MATCHER.matches(request);
     }
 
     public static boolean isNotificationStreamRequest(HttpServletRequest request) {
         if (request == null) {
             return false;
         }
-        return new AntPathRequestMatcher(NOTIFICATION_STREAM_URI).matches(request);
+        return NOTIFICATION_STREAM_MATCHER.matches(request);
     }
 
     private Account resolveCurrentAccount(Authentication authentication) {

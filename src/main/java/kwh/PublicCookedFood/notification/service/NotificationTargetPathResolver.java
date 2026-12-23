@@ -15,27 +15,21 @@ import java.util.List;
 import java.util.Map;
 
 @Component
-    @RequiredArgsConstructor
+@RequiredArgsConstructor
 public class NotificationTargetPathResolver {
 
     private final NotificationCommentTargetPathService notificationCommentTargetPathService;
 
     public CommentTargetPathIndex precomputePaths(Collection<Notification> notifications, long receiverId) {
-        CommentTargetRequests requests = CommentTargetRequests.from(notifications);
-        if (requests.isEmpty()) {
+        Map<Long, List<Long>> commentIdsByBoardId = groupCommentIdsByBoardId(notifications);
+        if (commentIdsByBoardId.isEmpty()) {
             return CommentTargetPathIndex.empty();
         }
 
         LinkedHashMap<CommentTargetKey, CommentTargetPath> targetPaths = new LinkedHashMap<>();
-        for (CommentTargetRequest request : requests.values()) {
-            Map<Long, CommentTargetPath> resolvedPaths = notificationCommentTargetPathService.buildCommentTargetPaths(
-                    request.boardId(),
-                    request.commentIds(),
-                    receiverId
-            );
-            resolvedPaths.forEach((commentId, targetPath) ->
-                    targetPaths.put(CommentTargetKey.of(request.boardId(), commentId), targetPath));
-        }
+        notificationCommentTargetPathService.buildCommentTargetPathsByBoardId(commentIdsByBoardId, receiverId)
+                .forEach((boardId, resolvedPaths) -> resolvedPaths.forEach((commentId, targetPath) ->
+                        targetPaths.put(CommentTargetKey.of(boardId, commentId), targetPath)));
         return CommentTargetPathIndex.of(targetPaths);
     }
 
@@ -60,33 +54,15 @@ public class NotificationTargetPathResolver {
                 ));
     }
 
-    private record CommentTargetRequests(List<CommentTargetRequest> values) {
-
-        private static final CommentTargetRequests EMPTY = new CommentTargetRequests(List.of());
-
-        private static CommentTargetRequests from(Iterable<Notification> notifications) {
-            LinkedHashMap<Long, List<Long>> commentIdsByBoard = new LinkedHashMap<>();
-            for (Notification notification : notifications) {
-                if (!(notification.target() instanceof CommentNotificationTarget commentTarget)) {
-                    continue;
-                }
-                commentIdsByBoard
+    private Map<Long, List<Long>> groupCommentIdsByBoardId(Collection<Notification> notifications) {
+        Map<Long, List<Long>> commentIdsByBoardId = new LinkedHashMap<>();
+        for (Notification notification : notifications) {
+            if (notification.target() instanceof CommentNotificationTarget commentTarget) {
+                commentIdsByBoardId
                         .computeIfAbsent(commentTarget.boardId(), ignored -> new ArrayList<>())
                         .add(commentTarget.commentId());
             }
-            if (commentIdsByBoard.isEmpty()) {
-                return EMPTY;
-            }
-            List<CommentTargetRequest> requests = new ArrayList<>(commentIdsByBoard.size());
-            commentIdsByBoard.forEach((boardId, commentIds) -> requests.add(new CommentTargetRequest(boardId, commentIds)));
-            return new CommentTargetRequests(requests);
         }
-
-        private boolean isEmpty() {
-            return values.isEmpty();
-        }
-    }
-
-    private record CommentTargetRequest(long boardId, List<Long> commentIds) {
+        return commentIdsByBoardId;
     }
 }

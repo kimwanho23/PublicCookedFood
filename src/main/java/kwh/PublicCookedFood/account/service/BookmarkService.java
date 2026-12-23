@@ -10,7 +10,6 @@ import kwh.PublicCookedFood.account.domain.Account;
 import kwh.PublicCookedFood.account.repository.BookmarkRepository;
 import kwh.PublicCookedFood.account.repository.AccountRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

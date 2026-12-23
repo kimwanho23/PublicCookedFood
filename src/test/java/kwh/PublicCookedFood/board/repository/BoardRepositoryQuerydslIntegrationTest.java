@@ -5,7 +5,6 @@ import kwh.PublicCookedFood.account.domain.Role;
 import kwh.PublicCookedFood.account.repository.AccountRepository;
 import kwh.PublicCookedFood.board.domain.Board;
 import kwh.PublicCookedFood.board.domain.BoardFeatured;
-import kwh.PublicCookedFood.board.domain.BoardFeaturedStatus;
 import kwh.PublicCookedFood.board.domain.BoardSection;
 import kwh.PublicCookedFood.common.persistence.SoftDeleteState;
 import kwh.PublicCookedFood.board.repository.BoardSectionRepository;
@@ -219,7 +218,6 @@ class BoardRepositoryQuerydslIntegrationTest {
                 blockedAccountIds.isEmpty()
                         ? BoardPageQuery.VisibilityFilter.visibleToAll()
                         : new BoardPageQuery.VisibilityFilter(true, blockedAccountIds),
-                BoardPageQuery.FeaturedThreshold.none(),
                 PageRequest.of(0, 10)
         );
     }

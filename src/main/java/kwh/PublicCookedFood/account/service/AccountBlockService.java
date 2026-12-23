@@ -7,7 +7,6 @@ import kwh.PublicCookedFood.account.error.AccountErrorCode;
 import kwh.PublicCookedFood.account.repository.AccountBlockRepository;
 import kwh.PublicCookedFood.account.repository.AccountRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

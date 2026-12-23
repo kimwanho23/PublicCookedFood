@@ -102,7 +102,6 @@ public class BoardListQueryService {
                         criteria.visibility().excludeRestricted(),
                         criteria.visibility().restrictedAccountIds()
                 ),
-                BoardPageQuery.FeaturedThreshold.none(),
                 pageable
         );
     }

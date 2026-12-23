@@ -1,9 +1,9 @@
 package kwh.PublicCookedFood.board.facade;
 
 import kwh.PublicCookedFood.board.application.query.BoardCardViewAssembler;
-import kwh.PublicCookedFood.board.application.query.view.BoardCardView;
 import kwh.PublicCookedFood.board.application.query.view.BoardListPageView;
 import kwh.PublicCookedFood.board.domain.Board;
+import kwh.PublicCookedFood.board.domain.BoardPolicy;
 import kwh.PublicCookedFood.board.dto.request.BoardSearchQuery;
 import kwh.PublicCookedFood.board.dto.response.BoardSectionView;
 import kwh.PublicCookedFood.board.service.query.BoardListCriteria;
@@ -54,7 +54,7 @@ public class BoardListQueryFacade {
         BoardThumbnailExtractor.ThumbnailData thumbnailData = boardThumbnailExtractor.extract(boardList.getContent());
         Map<Long, BoardStatsSummary> boardStatsMap = boardStatsSummaryResolver.resolve(boardList.getContent());
         java.util.Set<Long> featuredBoardIds = boardFeaturedQueryService.resolveActiveBoardIds(boardList.getContent());
-        int featuredLikeThreshold = boardPolicyQueryService.getFeaturedLikeThreshold();
+        BoardPolicy boardPolicy = boardPolicyQueryService.getPolicy();
 
         return new BoardListPageView(
                 boardCardViewAssembler.toPage(boardList, boardStatsMap, thumbnailData, featuredBoardIds),
@@ -62,13 +62,13 @@ public class BoardListQueryFacade {
                 criteria.searchText().orElse(null),
                 criteria.sectionKeyValue().orElse(null),
                 criteria.orderByParam(),
-                boardPolicyQueryService.getThumbnailDisplayMode().name(),
+                boardPolicy.getThumbnailDisplayMode().name(),
                 boardSectionQueryService.getActiveSections().stream()
                         .map(BoardSectionView::from)
                         .toList(),
                 criteria.boardListPath(),
                 criteria.featuredPage(),
-                featuredLikeThreshold,
+                boardPolicy.getFeaturedLikeThreshold(),
                 criteria.featuredPage() ? "\uCD94\uCC9C \uAC8C\uC2DC\uBB3C" : "\uAC8C\uC2DC\uD310",
                 resolution.queryNotice()
         );
