@@ -4,6 +4,7 @@ import kwh.PublicCookedFood.board.domain.Comments;
 import kwh.PublicCookedFood.common.persistence.SoftDeleteState;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -28,24 +29,18 @@ public interface CommentsRepository extends JpaRepository<Comments, Long> {
                                                                            @Param("excludeBlocked") boolean excludeBlocked,
                                                                            @Param("blockedAccountIds") Collection<Long> blockedAccountIds);
 
-    @Query(
-            value = "SELECT c FROM Comments c " +
-                    "JOIN FETCH c.account " +
-                    "WHERE c.board.id = :postId AND c.parent IS NULL " +
-                    "AND (c.state = :activeState OR c.state = :deletedState) " +
-                    "AND (:excludeBlocked = false OR c.account.id NOT IN :blockedAccountIds) " +
-                    "ORDER BY c.regTime ASC",
-            countQuery = "SELECT COUNT(c) FROM Comments c " +
-                    "WHERE c.board.id = :postId AND c.parent IS NULL " +
-                    "AND (c.state = :activeState OR c.state = :deletedState) " +
-                    "AND (:excludeBlocked = false OR c.account.id NOT IN :blockedAccountIds)"
-    )
-    Page<Comments> findParentCommentsPageWithAccountByBoardIdOrderByRegTimeAsc(@Param("postId") Long postId,
-                                                                                @Param("activeState") SoftDeleteState activeState,
-                                                                                @Param("deletedState") SoftDeleteState deletedState,
-                                                                                @Param("excludeBlocked") boolean excludeBlocked,
-                                                                                @Param("blockedAccountIds") Collection<Long> blockedAccountIds,
-                                                                                Pageable pageable);
+    @Query("SELECT c FROM Comments c " +
+            "JOIN FETCH c.account " +
+            "WHERE c.board.id = :postId AND c.parent IS NULL " +
+            "AND (c.state = :activeState OR c.state = :deletedState) " +
+            "AND (:excludeBlocked = false OR c.account.id NOT IN :blockedAccountIds) " +
+            "ORDER BY c.regTime ASC")
+    Slice<Comments> findParentCommentsPageWithAccountByBoardIdOrderByRegTimeAsc(@Param("postId") Long postId,
+                                                                                 @Param("activeState") SoftDeleteState activeState,
+                                                                                 @Param("deletedState") SoftDeleteState deletedState,
+                                                                                 @Param("excludeBlocked") boolean excludeBlocked,
+                                                                                 @Param("blockedAccountIds") Collection<Long> blockedAccountIds,
+                                                                                 Pageable pageable);
 
     @Query("SELECT c FROM Comments c " +
             "WHERE c.board.id = :postId AND c.parent IS NULL " +

@@ -66,9 +66,13 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
 
     boolean existsByIdAndReceiverId(Long id, Long receiverId);
 
-    long deleteByReceiverId(Long receiverId);
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("DELETE FROM Notification n WHERE n.receiver.id = :receiverId")
+    int deleteByReceiverId(@Param("receiverId") Long receiverId);
 
-    long deleteByReceiverIdAndIsReadFalse(Long receiverId);
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("DELETE FROM Notification n WHERE n.receiver.id = :receiverId AND n.isRead = false")
+    int deleteByReceiverIdAndIsReadFalse(@Param("receiverId") Long receiverId);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE Notification n " +

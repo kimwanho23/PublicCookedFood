@@ -150,6 +150,47 @@ class PageQueryCountIntegrationTest {
     }
 
     @Test
+    void getCommentListWithReplies_countsRootsAcrossScanBatches() {
+        Account author = createAccount();
+        Board board = createBoard(author);
+        int rootCount = 101;
+        List<Long> rootIds = new ArrayList<>();
+        for (int i = 0; i < rootCount; i++) {
+            rootIds.add(createComment(board, author, null, SoftDeleteState.ACTIVE).getId());
+        }
+
+        Counted<Page<CommentNodeView>> lastPage = count(() -> commentQueryService.getCommentListWithReplies(
+                board.getId(), PageRequest.of(2, 50), BoardViewer.anonymous()));
+
+        assertThat(lastPage.value().getTotalElements()).isEqualTo(rootCount);
+        assertThat(lastPage.value().getContent()).extracting(CommentNodeView::getId)
+                .containsExactly(rootIds.get(rootCount - 1));
+        // 100개 단위 배치 2번 × (루트 댓글 + 답글)
+        assertThat(lastPage.queries()).isEqualTo(4);
+    }
+
+    @Test
+    void deleteAllNotifications_deletesOnlyReceiversNotificationsInOneQuery() {
+        Account receiver = createAccount();
+        Account other = createAccount();
+        Board board = createBoard(other);
+        for (int i = 0; i < 3; i++) {
+            notificationRepository.save(Notification.boardMention(receiver, other, board, "preview"));
+        }
+        notificationRepository.save(Notification.boardMention(other, receiver, board, "preview"));
+        Long readId = notificationRepository.save(Notification.boardMention(receiver, other, board, "read")).getId();
+        notificationService.markAsRead(receiver.getId(), readId);
+
+        Counted<Long> unread = count(() -> notificationService.deleteAllNotifications(receiver.getId(), true));
+        assertThat(unread.value()).isEqualTo(3);
+        assertThat(unread.queries()).isEqualTo(1);
+        assertThat(notificationRepository.existsById(readId)).isTrue();
+
+        assertThat(notificationService.deleteAllNotifications(receiver.getId(), false)).isEqualTo(1);
+        assertThat(notificationRepository.count()).isEqualTo(1);
+    }
+
+    @Test
     void loadRecipeDetail_doesNotQueryPerReview() {
         Recipe_INFO recipe = recipeInfoRepository.save(Recipe_INFO.builder()
                 .rowNUM(700_001L).recipeID(700_001L).recipeNMKO("김치찌개").build());

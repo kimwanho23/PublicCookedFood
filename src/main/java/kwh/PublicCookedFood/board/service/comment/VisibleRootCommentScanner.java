@@ -4,8 +4,8 @@ import kwh.PublicCookedFood.board.domain.Comments;
 import kwh.PublicCookedFood.board.repository.CommentsRepository;
 import kwh.PublicCookedFood.common.persistence.SoftDeleteState;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -39,7 +39,7 @@ public class VisibleRootCommentScanner {
         int batchPage = 0;
 
         while (true) {
-            Page<Comments> parentBatch = commentsRepository.findParentCommentsPageWithAccountByBoardIdOrderByRegTimeAsc(
+            Slice<Comments> parentBatch = commentsRepository.findParentCommentsPageWithAccountByBoardIdOrderByRegTimeAsc(
                     query.boardId(),
                     SoftDeleteState.ACTIVE,
                     SoftDeleteState.DELETED,
