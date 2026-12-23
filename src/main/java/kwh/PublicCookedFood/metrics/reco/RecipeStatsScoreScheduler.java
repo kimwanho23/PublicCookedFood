@@ -61,10 +61,11 @@ public class RecipeStatsScoreScheduler {
                 }
                 LocalDateTime latestReviewTime = latestReviewTimeByRecipeId.get(recipeId);
                 BigDecimal score = recipeStatsScoreService.calculateScore(recipeStats, latestReviewTime, now);
-                recipeStats.updateScore(score);
+                if (score.compareTo(recipeStats.getScore()) != 0) {
+                    recipeStatsRepository.updateScore(recipeId, score);
+                }
             }
 
-            recipeStatsRepository.saveAll(batch);
             touched += batch.size();
             lastRecipeId = batch.get(batch.size() - 1).getRecipeId();
 

@@ -50,8 +50,7 @@ public class RecipeStatsScoreService {
             LocalDateTime latestReviewTime = recipeReviewRepository.findLatestReviewTimeByRecipeId(recipeId)
                     .orElse(null);
             BigDecimal score = calculateScore(recipeStats, latestReviewTime, LocalDateTime.now());
-            recipeStats.updateScore(score);
-            recipeStatsRepository.save(recipeStats);
+            recipeStatsRepository.updateScore(recipeId, score);
         } catch (RuntimeException e) {
             log.warn("Failed to recalculate recipe score immediately. recipeId={}", recipeId, e);
         }

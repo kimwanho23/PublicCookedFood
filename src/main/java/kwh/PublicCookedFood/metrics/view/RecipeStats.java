@@ -69,8 +69,4 @@ public class RecipeStats {
         this.totalBookmarks = Math.max(0L, totalBookmarks);
         this.score = score == null ? BigDecimal.ZERO : score;
     }
-
-    public void updateScore(BigDecimal score) {
-        this.score = score == null ? BigDecimal.ZERO : score;
-    }
 }

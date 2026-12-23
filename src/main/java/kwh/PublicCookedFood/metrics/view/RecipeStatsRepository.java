@@ -40,6 +40,14 @@ public interface RecipeStatsRepository extends JpaRepository<RecipeStats, Long> 
             nativeQuery = true)
     int upsertAddBookmarks(@Param("recipeId") Long recipeId, @Param("delta") Long delta);
 
+    /**
+     * 점수만 갱신한다. 엔티티를 저장하면 그 사이 커밋된 조회·북마크 수를 옛 값으로 덮어쓴다.
+     * updated_at은 ON UPDATE CURRENT_TIMESTAMP 컬럼이고 동점 정렬에 쓰이므로 기존 값을 명시해 유지한다.
+     */
+    @Modifying
+    @Query("UPDATE RecipeStats s SET s.score = :score, s.updatedAt = s.updatedAt WHERE s.recipeId = :recipeId")
+    int updateScore(@Param("recipeId") Long recipeId, @Param("score") BigDecimal score);
+
     @Query("SELECT s.recipeId AS recipeId, s.score AS score FROM RecipeStats s " +
             "ORDER BY s.score DESC, s.totalViews DESC, s.totalBookmarks DESC, s.updatedAt DESC")
     List<RecipeScoreProjection> findTopRecipeScoresForSnapshot(Pageable pageable);
