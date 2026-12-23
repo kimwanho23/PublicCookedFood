@@ -16,7 +16,9 @@ import java.util.List;
 
 @Entity
 @Getter
-@Table(name = "accounts")
+@Table(name = "accounts", indexes = {
+        @Index(name = "idx_accounts_profile_image_url", columnList = "profileImageUrl")
+})
 public class Account {
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)

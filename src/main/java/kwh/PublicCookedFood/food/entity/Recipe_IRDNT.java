@@ -6,7 +6,9 @@ import lombok.Getter;
 
 @Entity
 @Getter
-@Table(name = "Recipe_IRDNT")
+@Table(name = "Recipe_IRDNT", indexes = {
+        @Index(name = "idx_recipe_irdnt_recipe_id", columnList = "recipe_ID")
+})
 public class Recipe_IRDNT {
 
     @Id

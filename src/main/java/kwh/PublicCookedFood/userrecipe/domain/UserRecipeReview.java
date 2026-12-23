@@ -28,7 +28,8 @@ import org.hibernate.annotations.OnDeleteAction;
 }, indexes = {
         @Index(name = "idx_user_recipe_review_recipe_regtime", columnList = "recipe_id, regTime"),
         @Index(name = "idx_user_recipe_review_recipe_rating", columnList = "recipe_id, rating"),
-        @Index(name = "idx_user_recipe_review_account_regtime", columnList = "account_id, regTime")
+        @Index(name = "idx_user_recipe_review_account_regtime", columnList = "account_id, regTime"),
+        @Index(name = "idx_user_recipe_review_image_url", columnList = "image_url")
 })
 public class UserRecipeReview extends BaseTimeEntity {
 

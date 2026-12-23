@@ -4,7 +4,9 @@ import jakarta.persistence.*;
 import lombok.Builder;
 import lombok.Getter;
 
-@Table(name = "Recipe_CRSE")
+@Table(name = "Recipe_CRSE", indexes = {
+        @Index(name = "idx_recipe_crse_recipe_id", columnList = "recipe_ID")
+})
 @Entity
 @Getter
 public class Recipe_CRSE {
