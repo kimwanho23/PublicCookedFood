@@ -4,6 +4,7 @@ import kwh.PublicCookedFood.food.entity.RecipeReview;
 import kwh.PublicCookedFood.food.entity.Recipe_INFO;
 import kwh.PublicCookedFood.account.domain.Account;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -16,6 +17,7 @@ public interface RecipeReviewRepository extends JpaRepository<RecipeReview, Long
 
     Optional<RecipeReview> findByRecipeAndAccount(Recipe_INFO recipe, Account account);
 
+    @EntityGraph(attributePaths = "account")
     List<RecipeReview> findTop20ByRecipeOrderByRegTimeDesc(Recipe_INFO recipe);
 
     long countByRecipe(Recipe_INFO recipe);

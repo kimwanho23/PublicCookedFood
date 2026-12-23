@@ -69,8 +69,8 @@ class RecipeDetailFacadeUnitTest {
         when(recipeService.toInfoResponse(recipeInfo)).thenReturn(info);
         when(recipeService.getRecipeIrdnt(recipeId)).thenReturn(List.of());
         when(recipeService.getRecipeCrse(recipeId)).thenReturn(List.of());
-        when(recipeReviewService.getSummary(recipeId)).thenReturn(new RecipeReviewSummaryResponse(0, 0));
-        when(recipeReviewService.getRecentReviews(recipeId)).thenReturn(List.of());
+        when(recipeReviewService.getSummary(recipeInfo)).thenReturn(new RecipeReviewSummaryResponse(0, 0));
+        when(recipeReviewService.getRecentReviews(recipeInfo)).thenReturn(List.of());
         when(recipeViewCounterService.increaseRecipeViewAndGet(recipeId)).thenReturn(15L);
 
         RecipeDetailFacade.RecipeDetailViewData result = recipeDetailFacade.loadRecipeDetail(recipeId, null, true);
@@ -90,8 +90,8 @@ class RecipeDetailFacadeUnitTest {
         when(recipeService.toInfoResponse(recipeInfo)).thenReturn(info);
         when(recipeService.getRecipeIrdnt(recipeId)).thenReturn(List.of());
         when(recipeService.getRecipeCrse(recipeId)).thenReturn(List.of());
-        when(recipeReviewService.getSummary(recipeId)).thenReturn(new RecipeReviewSummaryResponse(0, 0));
-        when(recipeReviewService.getRecentReviews(recipeId)).thenReturn(List.of());
+        when(recipeReviewService.getSummary(recipeInfo)).thenReturn(new RecipeReviewSummaryResponse(0, 0));
+        when(recipeReviewService.getRecentReviews(recipeInfo)).thenReturn(List.of());
         when(recipeViewCounterService.getRecipeViewCount(recipeId)).thenReturn(20L);
 
         RecipeDetailFacade.RecipeDetailViewData result = recipeDetailFacade.loadRecipeDetail(recipeId, null, false);

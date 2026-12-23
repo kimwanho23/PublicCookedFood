@@ -53,18 +53,14 @@ public class RecipeReviewService {
     }
 
     @Transactional(readOnly = true)
-    public RecipeReviewSummaryResponse getSummary(Long recipeId) {
-        Recipe_INFO recipe = recipeInfoRepository.findByRecipeID(recipeId)
-                .orElseThrow(() -> new IllegalArgumentException("레시피 정보를 찾을 수 없습니다."));
+    public RecipeReviewSummaryResponse getSummary(Recipe_INFO recipe) {
         long reviewCount = recipeReviewRepository.countByRecipe(recipe);
         double averageRating = recipeReviewRepository.findAverageRatingByRecipe(recipe);
         return new RecipeReviewSummaryResponse(round(averageRating), reviewCount);
     }
 
     @Transactional(readOnly = true)
-    public List<RecipeReviewResponse> getRecentReviews(Long recipeId) {
-        Recipe_INFO recipe = recipeInfoRepository.findByRecipeID(recipeId)
-                .orElseThrow(() -> new IllegalArgumentException("레시피 정보를 찾을 수 없습니다."));
+    public List<RecipeReviewResponse> getRecentReviews(Recipe_INFO recipe) {
         return recipeReviewRepository.findTop20ByRecipeOrderByRegTimeDesc(recipe).stream()
                 .map(review -> new RecipeReviewResponse(
                         review.getAccount().getId(),
@@ -76,15 +72,13 @@ public class RecipeReviewService {
     }
 
     @Transactional(readOnly = true)
-    public RecipeReviewResponse getMyReview(Long recipeId, Long accountId) {
-        if (recipeId == null || accountId == null) {
+    public RecipeReviewResponse getMyReview(Recipe_INFO recipe, Long accountId) {
+        if (recipe == null || accountId == null) {
             return null;
         }
-        Recipe_INFO recipe = recipeInfoRepository.findByRecipeID(recipeId)
-                .orElse(null);
         Account account = accountRepository.findById(accountId)
                 .orElse(null);
-        if (recipe == null || account == null) {
+        if (account == null) {
             return null;
         }
         return recipeReviewRepository.findByRecipeAndAccount(recipe, account)

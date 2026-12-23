@@ -4,6 +4,7 @@ import kwh.PublicCookedFood.account.domain.Account;
 import kwh.PublicCookedFood.common.persistence.SoftDeleteState;
 import kwh.PublicCookedFood.userrecipe.domain.UserRecipe;
 import kwh.PublicCookedFood.userrecipe.domain.UserRecipeReview;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -15,6 +16,7 @@ public interface UserRecipeReviewRepository extends JpaRepository<UserRecipeRevi
 
     Optional<UserRecipeReview> findByRecipeAndAccount(UserRecipe recipe, Account account);
 
+    @EntityGraph(attributePaths = "account")
     List<UserRecipeReview> findTop20ByRecipeOrderByRegTimeDesc(UserRecipe recipe);
 
     long countByRecipe(UserRecipe recipe);

@@ -1,6 +1,7 @@
 package kwh.PublicCookedFood.account.repository;
 
 import kwh.PublicCookedFood.account.domain.AccountBlock;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -22,6 +23,7 @@ public interface AccountBlockRepository extends JpaRepository<AccountBlock, Long
 
     List<AccountBlock> findByBlockerId(Long blockerId);
 
+    @EntityGraph(attributePaths = "blocked")
     List<AccountBlock> findByBlockerIdOrderByRegTimeDesc(Long blockerId);
 
     List<AccountBlock> findByBlockedId(Long blockedId);
