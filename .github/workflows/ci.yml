@@ -22,10 +22,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
@@ -35,13 +35,14 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Run quality checks
-        run: ./gradlew --no-daemon --console=plain test spotbugsMain
+        run: ./gradlew --no-daemon --console=plain --continue test spotbugsMain
 
-      - name: Upload test reports on failure
+      - name: Upload reports on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: test-reports
+          name: quality-reports
           path: |
             build/reports/tests/test
             build/test-results/test
+            build/reports/spotbugs
